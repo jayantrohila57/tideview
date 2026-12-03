@@ -6,10 +6,9 @@ Visualization-first container management for the terminal.
 
 ## Requirements
 
-- **Bun** >= 1.3.14 (recommended), or
-- **Node.js** >= 26.4.0 with native FFI (`node --experimental-ffi`)
+- **Node.js** >= 20.11.0
 
-OpenTUI bundles platform-specific native libraries as optional dependencies at install time.
+The CLI is built with **Ink 6**, **React 19**, and shared copy from `@tideview/brand` (inlined into the published bundle). No Bun, OpenTUI, or native FFI.
 
 ## Install
 
@@ -37,3 +36,5 @@ pnpm install
 pnpm --filter tideview dev
 pnpm --filter tideview build
 ```
+
+Production build: `node scripts/build.mjs` (esbuild → `dist/main.js`).

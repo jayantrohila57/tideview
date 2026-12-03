@@ -15,7 +15,7 @@ Capability-driven workspaces (see **[ARCHITECTURE.md](./ARCHITECTURE.md)**):
 ```
 apps/       # tideview (TUI), @tideview/web — presentation and composition
 modules/    # @tideview/module-* — product capabilities (planned slots)
-packages/   # @tideview/* — technical foundations (@tideview/typescript-config today)
+packages/   # @tideview/* — technical foundations (brand, architecture-validator, typescript-config, …)
 plugins/    # @tideview/plugin-* — platform integrations (planned)
 ```
 
@@ -26,11 +26,28 @@ plugins/    # @tideview/plugin-* — platform integrations (planned)
 | [TypeScript](https://www.typescriptlang.org/) | Strict shared config  |
 | [Biome](https://biomejs.dev/)                 | Lint, format, imports |
 
+## Applications
+
+| Package         | Path       | Stack                                             |
+| --------------- | ---------- | ------------------------------------------------- |
+| `tideview`      | `apps/tui` | **Ink 6**, React 19, Node.js — public npm CLI     |
+| `@tideview/web` | `apps/web` | **Next.js 15** App Router, Tailwind v4, shadcn/ui |
+
+Shared copy and versioning constants: **`@tideview/brand`**.
+
 ## Development
+
+**Runtime:** Node.js **>= 20.11** (Active LTS). No Bun or native FFI.
 
 ```bash
 pnpm install
 pnpm dev
+pnpm validate    # architecture, format, lint, typecheck, build, test
+```
+
+Individual tasks:
+
+```bash
 pnpm build
 pnpm typecheck
 pnpm lint
@@ -46,12 +63,7 @@ pnpm --filter @tideview/web dev
 
 ## npm package
 
-The public CLI is **`tideview`** from `apps/tui` (see [README npm release](./README.md#npm-release) section below — unchanged).
-
-## Runtime (OpenTUI CLI)
-
-- **Bun** >= 1.3.14 (recommended), or
-- **Node.js** >= 26.4.0 with `--experimental-ffi`
+The public CLI is **`tideview@0.0.1`** from `apps/tui`. The production bundle inlines `@tideview/brand` at build time; published runtime dependencies are **ink** and **react** only.
 
 ## npm release
 
@@ -59,16 +71,11 @@ Publishing is manual. From the repo root:
 
 ```bash
 pnpm install
-pnpm verify:architecture
-pnpm build
-pnpm typecheck
-pnpm lint
-pnpm format:check
-pnpm test
+pnpm validate
 
 cd apps/tui
 npm pack --dry-run
-npm publish --access public   # when approved
+npm publish --access public   # when explicitly approved
 ```
 
 ## License

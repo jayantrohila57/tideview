@@ -18,10 +18,10 @@ Tideview is a **capability-driven**, **plugin-oriented** monorepo for visualizat
 
 ### Current applications
 
-| Package         | Path       | Stack (target / current)                                       |
-| --------------- | ---------- | -------------------------------------------------------------- |
-| `tideview`      | `apps/tui` | OpenTUI + React (TUI); future: Ink, termcn per product roadmap |
-| `@tideview/web` | `apps/web` | Vite + React + shadcn (current); future: Next.js App Router    |
+| Package         | Path       | Stack                                                         |
+| --------------- | ---------- | ------------------------------------------------------------- |
+| `tideview`      | `apps/tui` | Ink 6 + React 19 + Node.js; esbuild production bundle for npm |
+| `@tideview/web` | `apps/web` | Next.js 15 App Router, React 19, Tailwind v4, shadcn/ui       |
 
 ## Dependency direction
 
@@ -146,7 +146,7 @@ Registration and lookup flow (future): `@tideview/plugin-registry` + `@tideview/
 - **TypeScript:** `@tideview/typescript-config` (strict presets for Node, web, TUI).
 - **Lint / format:** Biome at repository root.
 - **Tasks:** Turborepo (`build`, `dev`, `typecheck`, `test`, `lint`).
-- **Boundaries:** `pnpm verify:architecture` — workspace dependency graph and forbidden import patterns.
+- **Boundaries:** `@tideview/architecture-validator` — AST-based checks for workspace dependencies, import direction, deep imports, cycles, and web client/server boundaries (`pnpm verify:architecture`).
 
 ## Planned layout
 

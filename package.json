@@ -11,7 +11,8 @@
 		"lint": "biome lint .",
 		"format": "biome format --write .",
 		"format:check": "biome format .",
-		"verify:architecture": "node scripts/verify-architecture.mjs"
+		"verify:architecture": "pnpm --filter @tideview/architecture-validator build && node packages/architecture-validator/dist/cli.js",
+		"validate": "pnpm verify:architecture && pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test"
 	},
 	"repository": {
 		"type": "git",
@@ -23,12 +24,17 @@
 	},
 	"homepage": "https://github.com/jayantrohila57/tideview#readme",
 	"devDependencies": {
-		"@biomejs/biome": "^2.3.8",
+		"@biomejs/biome": "2.6.10",
 		"turbo": "^2.11.13",
 		"typescript": "^5.9.3"
 	},
 	"packageManager": "pnpm@10.24.0",
 	"engines": {
-		"node": ">=26.4.0"
+		"node": ">=20.11.0"
+	},
+	"pnpm": {
+		"onlyBuiltDependencies": [
+			"esbuild"
+		]
 	}
 }

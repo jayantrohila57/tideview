@@ -1,6 +1,6 @@
 import { Layers, Network } from "lucide-react";
 import type { ReactNode } from "react";
-import { PRODUCT_NAME } from "@/lib/brand";
+import { PRODUCT_NAME } from "@tideview/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

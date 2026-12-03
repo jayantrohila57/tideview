@@ -1,4 +1,6 @@
+import { render } from "ink";
 import { handleCliArgs, printHelp, printVersion } from "./cli.js";
+import { WelcomeScreen } from "./welcome.js";
 
 const argv = process.argv.slice(2);
 const mode = handleCliArgs(argv);
@@ -13,13 +15,6 @@ if (mode === "help") {
 	process.exit(0);
 }
 
-const { runTui } = await import("./tui.js");
-
-try {
-	await runTui();
-	process.exit(0);
-} catch (error) {
-	const message = error instanceof Error ? error.message : String(error);
-	process.stderr.write(`tideview: ${message}\n`);
-	process.exit(1);
-}
+const { waitUntilExit } = render(<WelcomeScreen />);
+await waitUntilExit();
+process.exit(0);

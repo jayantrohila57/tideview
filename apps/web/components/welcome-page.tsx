@@ -4,7 +4,7 @@ import {
 	PRODUCT_NAME,
 	TAGLINE,
 	WEB_VERSION,
-} from "@/lib/brand";
+} from "@tideview/brand";
 import { Badge } from "@/components/ui/badge";
 
 export function WelcomePage() {

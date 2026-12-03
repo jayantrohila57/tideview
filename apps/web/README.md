@@ -2,9 +2,11 @@
 
 Tideview web workspace — visualization-first infrastructure UI (foundation release).
 
+**Private** npm package — not published to the registry.
+
 ## Stack
 
-React, Vite, TypeScript, Tailwind CSS v4, shadcn/ui (Base UI), Lucide, React Router, next-themes.
+Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Lucide, next-themes. Branding via `@tideview/brand`.
 
 ## Scripts
 
@@ -12,7 +14,6 @@ React, Vite, TypeScript, Tailwind CSS v4, shadcn/ui (Base UI), Lucide, React Rou
 pnpm --filter @tideview/web dev
 pnpm --filter @tideview/web build
 pnpm --filter @tideview/web typecheck
-pnpm --filter @tideview/web lint
 ```
 
-From the monorepo root, `pnpm dev` runs all persistent `dev` tasks (TUI and web).
+From the monorepo root, `pnpm dev` runs persistent `dev` tasks (TUI and web).

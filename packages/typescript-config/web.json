@@ -9,7 +9,6 @@
 		"jsx": "react-jsx",
 		"noEmit": true,
 		"verbatimModuleSyntax": true,
-		"allowImportingTsExtensions": true,
-		"types": ["vite/client"]
+		"allowImportingTsExtensions": true
 	}
 }

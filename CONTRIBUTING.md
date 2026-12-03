@@ -4,8 +4,7 @@ Read **[ARCHITECTURE.md](./ARCHITECTURE.md)** before adding code. Tideview separ
 
 ## Prerequisites
 
-- Node.js **>= 26.4.0** (OpenTUI on Node requires `--experimental-ffi`)
-- **Bun >= 1.3.14** (recommended for TUI development)
+- Node.js **>= 20.11.0** (Active LTS — 20.x and 22.x supported in CI)
 - pnpm **10+** (`corepack enable pnpm`)
 
 ## Repository layout
@@ -13,7 +12,7 @@ Read **[ARCHITECTURE.md](./ARCHITECTURE.md)** before adding code. Tideview separ
 ```
 apps/       # User experiences (tideview CLI, @tideview/web)
 modules/    # Product capabilities (@tideview/module-*)
-packages/   # Technical foundations (@tideview/typescript-config, contracts, …)
+packages/   # Technical foundations (@tideview/brand, architecture-validator, typescript-config, …)
 plugins/    # Platform adapters (@tideview/plugin-docker, …)
 ```
 
@@ -21,26 +20,26 @@ plugins/    # Platform adapters (@tideview/plugin-docker, …)
 
 ```bash
 pnpm install
-pnpm verify:architecture
-pnpm build
-pnpm typecheck
-pnpm lint
-pnpm format:check
-pnpm test
+pnpm validate
 ```
+
+`pnpm validate` runs architecture verification, Biome format/lint, typecheck, Turborepo build, and tests.
 
 ## Boundaries
 
-- Run `pnpm verify:architecture` before opening a PR.
+- Run `pnpm validate` (or at minimum `pnpm verify:architecture`) before opening a PR.
 - Do not add cross-workspace relative imports into another package's `src/`.
 - Do not place business logic or engine integrations in `apps/`.
 - Keep browser bundles free of privileged Node / socket code.
+- Client components in the web app (`"use client"`) must not import Node builtins.
+
+Architecture rules are enforced by **`@tideview/architecture-validator`** (TypeScript AST analysis).
 
 ## Pull requests
 
 1. Branch from `main`.
 2. Keep changes focused.
-3. Run the full validation commands above.
+3. Run `pnpm validate`.
 4. Describe motivation and testing in the PR body.
 
 ## Publishing `tideview` on npm

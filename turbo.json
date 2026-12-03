@@ -1,12 +1,12 @@
 {
 	"$schema": "https://turbo.build/schema.json",
 	"ui": "tui",
-	"globalDependencies": ["tsconfig.json"],
+	"globalDependencies": ["tsconfig.json", "biome.json"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
 			"inputs": ["$TURBO_DEFAULT$", ".env*"],
-			"outputs": ["dist/**"]
+			"outputs": ["dist/**", ".next/**", "!.next/cache/**"]
 		},
 		"dev": {
 			"cache": false,
@@ -17,7 +17,7 @@
 		},
 		"lint": {},
 		"test": {
-			"dependsOn": ["build"]
+			"dependsOn": ["^build"]
 		},
 		"//#lint": {},
 		"//#format": {

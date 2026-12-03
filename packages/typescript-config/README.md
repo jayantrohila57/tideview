@@ -9,8 +9,9 @@ Shared strict TypeScript presets for Tideview workspaces.
 | `base.json`    | Strict defaults for all packages                |
 | `node.json`    | Node tooling and scripts                        |
 | `library.json` | Compiled libraries (`declaration`, `sourceMap`) |
-| `web.json`     | Vite / React SPAs                               |
-| `tui.json`     | OpenTUI + React TUI apps                        |
+| `web.json`     | Shared strict options for browser / SPA tooling |
+| `next.json`    | Next.js App Router                              |
+| `tui.json`     | Ink + React TUI apps                            |
 
 Extend in consumer `tsconfig.json`:
 
