@@ -26,7 +26,7 @@ Shared copy: `@tideview/brand`.
 pnpm validate
 ```
 
-Includes architecture verification (`@tideview/architecture-validator`), Biome, typecheck, build, and tests.
+Includes architecture verification (`@tideview/architecture-validator`), `pnpm check` (Biome CI — strict preset `all`), typecheck, build, and tests. See `docs/standards/CODE-QUALITY.md`.
 
 ## Boundaries enforced by tooling
 

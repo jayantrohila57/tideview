@@ -9,10 +9,13 @@
 		"typecheck": "turbo run typecheck",
 		"test": "turbo run test",
 		"lint": "biome lint .",
+		"lint:fix": "biome lint . --write",
 		"format": "biome format --write .",
 		"format:check": "biome format .",
+		"check": "biome ci .",
+		"check:fix": "biome check . --write",
 		"verify:architecture": "pnpm --filter @tideview/architecture-validator build && node packages/architecture-validator/dist/cli.js",
-		"validate": "pnpm verify:architecture && pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test"
+		"validate": "pnpm verify:architecture && pnpm check && pnpm typecheck && pnpm build && pnpm test"
 	},
 	"repository": {
 		"type": "git",

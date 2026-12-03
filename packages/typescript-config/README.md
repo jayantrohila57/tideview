@@ -20,3 +20,20 @@ Extend in consumer `tsconfig.json`:
 	"extends": "@tideview/typescript-config/web.json"
 }
 ```
+
+## Path alias `@/` (apps)
+
+Application code should use the **`@/`** import alias for files inside the app (not cross-workspace source trees). Set it in the app’s own `tsconfig.json` (paths are resolved relative to that file):
+
+```json
+{
+	"compilerOptions": {
+		"baseUrl": ".",
+		"paths": {
+			"@/*": ["./*"]
+		}
+	}
+}
+```
+
+`@tideview/web` follows this pattern. Next.js and Biome treat `@/…` as a path alias; `@tideview/architecture-validator` resolves aliases via the package `tsconfig.json` when checking workspace boundaries.

@@ -42,7 +42,7 @@ Shared copy and versioning constants: **`@tideview/brand`**.
 ```bash
 pnpm install
 pnpm dev
-pnpm validate    # architecture, format, lint, typecheck, build, test
+pnpm validate    # architecture, biome check, typecheck, build, test
 ```
 
 Individual tasks:
@@ -50,6 +50,7 @@ Individual tasks:
 ```bash
 pnpm build
 pnpm typecheck
+pnpm check
 pnpm lint
 pnpm format:check
 pnpm test

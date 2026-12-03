@@ -23,7 +23,7 @@ pnpm install
 pnpm validate
 ```
 
-`pnpm validate` runs architecture verification, Biome format/lint, typecheck, Turborepo build, and tests.
+`pnpm validate` runs architecture verification, `pnpm check` (Biome format/lint/import assist), typecheck, Turborepo build, and tests. See [docs/standards/CODE-QUALITY.md](./docs/standards/CODE-QUALITY.md).
 
 ## Boundaries
 

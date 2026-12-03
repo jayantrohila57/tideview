@@ -2,6 +2,8 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useCallback } from "react";
+
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -13,6 +15,12 @@ import {
 
 export function ThemeToggle() {
 	const { theme, setTheme } = useTheme();
+	const onThemeChange = useCallback(
+		(value: string) => {
+			setTheme(value);
+		},
+		[setTheme],
+	);
 
 	return (
 		<DropdownMenu>
@@ -32,7 +40,7 @@ export function ThemeToggle() {
 			<DropdownMenuContent align="end" className="min-w-36">
 				<DropdownMenuRadioGroup
 					value={theme ?? "system"}
-					onValueChange={(value) => setTheme(value)}
+					onValueChange={onThemeChange}
 				>
 					<DropdownMenuRadioItem value="light">
 						<Sun className="size-4" />

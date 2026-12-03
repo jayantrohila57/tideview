@@ -1,4 +1,5 @@
 import { render } from "ink";
+
 import { handleCliArgs, printHelp, printVersion } from "./cli.js";
 import { WelcomeScreen } from "./welcome.js";
 

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+
 import { verifyAstImports } from "./ast.js";
 import type { WorkspacePackage } from "./types.js";
 import {
@@ -8,11 +9,11 @@ import {
 	verifyWorkspaceDependencies,
 } from "./workspace.js";
 
-export type VerifyResult = {
+export interface VerifyResult {
 	ok: boolean;
 	errors: string[];
 	workspaces: WorkspacePackage[];
-};
+}
 
 export function verifyArchitecture(root = process.cwd()): VerifyResult {
 	const workspaces = listWorkspacePackages(root);

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { test } from "node:test";
-import { verifyAstImports, extractImports } from "../src/ast.js";
+import { join } from "node:path";
+import { test as it } from "node:test";
+
+import { extractImports, verifyAstImports } from "../src/ast.js";
 import {
 	detectCycles,
 	listWorkspacePackages,
@@ -11,20 +12,21 @@ import {
 	verifyWorkspaceDependencies,
 } from "../src/workspace.js";
 
-test("extractImports finds static and dynamic imports", () => {
+it("extractImports finds static and dynamic imports", () => {
 	const source = `
 import { a } from "./a.js";
 export { b } from "../modules/foo";
 const c = await import("./dynamic.js");
 `;
 	const refs = extractImports("file.ts", source);
-	assert.equal(refs.length, 3);
+	const expectedImportCount = 3;
+	assert.equal(refs.length, expectedImportCount);
 	assert.ok(refs.some((r) => r.kind === "import"));
 	assert.ok(refs.some((r) => r.kind === "export"));
 	assert.ok(refs.some((r) => r.kind === "dynamic"));
 });
 
-test("workspace dependency rules reject packages -> apps", () => {
+it("workspace dependency rules reject packages -> apps", () => {
 	const root = mkdtempSync(join(tmpdir(), "tv-arch-"));
 	try {
 		mkdirSync(join(root, "packages", "bad"), { recursive: true });
@@ -51,7 +53,53 @@ test("workspace dependency rules reject packages -> apps", () => {
 	}
 });
 
-test("AST import analysis flags client node imports", () => {
+it("AST import analysis flags path alias crossing workspace boundary", () => {
+	const root = mkdtempSync(join(tmpdir(), "tv-arch-"));
+	try {
+		mkdirSync(join(root, "apps", "web", "lib"), { recursive: true });
+		mkdirSync(join(root, "packages", "peek", "src"), { recursive: true });
+		writeFileSync(
+			join(root, "packages", "peek", "package.json"),
+			JSON.stringify({ name: "@tideview/peek" }),
+		);
+		writeFileSync(
+			join(root, "packages", "peek", "src", "index.ts"),
+			"export const peek = 1;\n",
+		);
+		writeFileSync(
+			join(root, "apps", "web", "package.json"),
+			JSON.stringify({ name: "@tideview/web" }),
+		);
+		writeFileSync(
+			join(root, "apps", "web", "tsconfig.json"),
+			JSON.stringify({
+				compilerOptions: {
+					baseUrl: ".",
+					paths: {
+						"@/*": ["./*"],
+						"@peek/*": ["../../packages/peek/*"],
+					},
+					moduleResolution: "bundler",
+				},
+			}),
+		);
+		writeFileSync(
+			join(root, "apps", "web", "lib", "bad.ts"),
+			'import { peek } from "@peek/src/index";\nexport const x = peek;\n',
+		);
+		const workspaces = listWorkspacePackages(root);
+		const errors = verifyAstImports(root, workspaces);
+		assert.ok(
+			errors.some(
+				(e) => e.includes("path alias import") && e.includes("packages/"),
+			),
+		);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+it("AST import analysis flags client node imports", () => {
 	const root = mkdtempSync(join(tmpdir(), "tv-arch-"));
 	try {
 		mkdirSync(join(root, "apps", "web", "components"), { recursive: true });
@@ -76,7 +124,7 @@ test("AST import analysis flags client node imports", () => {
 	}
 });
 
-test("detectCycles reports workspace cycles", () => {
+it("detectCycles reports workspace cycles", () => {
 	const root = mkdtempSync(join(tmpdir(), "tv-arch-"));
 	try {
 		for (const [name, deps] of [

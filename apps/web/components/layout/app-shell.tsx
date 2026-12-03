@@ -1,14 +1,15 @@
+import { PRODUCT_NAME } from "@tideview/brand";
 import { Layers, Network } from "lucide-react";
 import type { ReactNode } from "react";
-import { PRODUCT_NAME } from "@tideview/brand";
+
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-type AppShellProps = {
+interface AppShellProps {
 	children: ReactNode;
-};
+}
 
 export function AppShell({ children }: AppShellProps) {
 	return (
@@ -27,7 +28,7 @@ export function AppShell({ children }: AppShellProps) {
 						<Button
 							variant="ghost"
 							size="sm"
-							disabled
+							disabled={true}
 							className="text-muted-foreground"
 						>
 							<Network className="size-3.5" />
@@ -36,7 +37,7 @@ export function AppShell({ children }: AppShellProps) {
 						<Button
 							variant="ghost"
 							size="sm"
-							disabled
+							disabled={true}
 							className="text-muted-foreground"
 						>
 							<Layers className="size-3.5" />

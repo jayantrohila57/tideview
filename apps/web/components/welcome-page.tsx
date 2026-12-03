@@ -5,6 +5,7 @@ import {
 	TAGLINE,
 	WEB_VERSION,
 } from "@tideview/brand";
+
 import { Badge } from "@/components/ui/badge";
 
 export function WelcomePage() {

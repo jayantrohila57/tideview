@@ -2,14 +2,15 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as esbuild from "esbuild";
+
+import { build } from "esbuild";
 
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outFile = join(packageDir, "dist", "main.js");
 
 mkdirSync(dirname(outFile), { recursive: true, mode: 0o755 });
 
-await esbuild.build({
+await build({
 	entryPoints: [join(packageDir, "src", "main.tsx")],
 	bundle: true,
 	platform: "node",
