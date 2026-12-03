@@ -15,23 +15,36 @@ Tideview is **visualization-first** and **plugin-driven**. Do not add container 
 
 ## Applications
 
-- **`tideview`** (`apps/tui`) — public npm CLI. **Ink 6 + React 19** on **Node.js >= 20.11** (Active LTS). Terminal styling follows the **termcn** / Ink component pattern (no Portcn dependency; no OpenTUI/Bun/FFI).
+- **`tideview`** (`apps/tui`) — public npm CLI. **Ink 6 + React 19** on **Node.js >= 20.11**. Terminal styling follows the **termcn** / Ink component pattern (no Portcn dependency; no OpenTUI/Bun/FFI).
 - **`@tideview/web`** (`apps/web`) — private **Next.js 15 App Router**, shadcn/ui, Tailwind v4, Lucide.
 
 Shared copy: `@tideview/brand`.
 
-## Validation (required before proposing merges)
+## Agent requirements (commits and releases)
+
+1. **Inspect** the repository (layout, CI, changesets, hooks) before editing.
+2. **Respect** architectural boundaries (`pnpm verify:architecture`).
+3. **Never** bypass validation (no blanket `biome-ignore`, no `--no-verify`, no weakened TypeScript).
+4. Run **`pnpm validate`** before proposing a commit.
+5. **Assess semver impact** — add a Changeset (`pnpm changeset`) or update `.release-impact/no-release.json`.
+6. Run **`pnpm verify:release-impact`** after release-impact metadata changes.
+7. Run **`pnpm validate` again** on the final tree.
+8. **Commit** only with Conventional Commit messages when checks pass.
+9. **Never publish**, push, tag releases, or change GitHub/npm settings without explicit user approval.
+10. **Report failures honestly** — do not claim checks passed if they were not run.
+
+## Validation
 
 ```bash
 pnpm validate
 ```
 
-Includes architecture verification (`@tideview/architecture-validator`), `pnpm check` (Biome CI — strict preset `all`), typecheck, build, and tests. See `docs/standards/CODE-QUALITY.md`.
+Includes architecture, Biome (`pnpm check`), typecheck, build, tests, Changesets policy, and version policy. See `docs/standards/CODE-QUALITY.md` and `docs/standards/VERSIONING.md`.
 
 ## Boundaries enforced by tooling
 
 - Workspace `package.json` dependency direction and cycles
-- TypeScript AST: static/dynamic/re-export imports, deep `@tideview/*/src` paths, cross-workspace relative imports
+- TypeScript AST: imports, path aliases, deep `@tideview/*/src` paths, cross-workspace relatives
 - Client components (`"use client"`) in web must not import Node builtins
 
 ## Do not
@@ -39,5 +52,6 @@ Includes architecture verification (`@tideview/architecture-validator`), `pnpm c
 - Import across workspace source trees (use package exports + `workspace:*`).
 - Add engine integrations or privileged sockets to the web bundle.
 - Create empty `package.json` placeholders under `modules/` or `plugins/`.
+- Bump versions manually in `package.json` — use Changesets.
 - Publish or change `apps/tui` npm settings without explicit approval.
 - Depend on **Portcn** or any external product codebase.

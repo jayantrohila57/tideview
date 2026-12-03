@@ -19,6 +19,9 @@
 		"test": {
 			"dependsOn": ["^build"]
 		},
+		"clean": {
+			"cache": false
+		},
 		"//#lint": {},
 		"//#format": {
 			"cache": false

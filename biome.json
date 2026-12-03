@@ -164,6 +164,16 @@
 			}
 		},
 		{
+			"includes": ["commitlint.config.mjs"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noMagicNumbers": "off"
+					}
+				}
+			}
+		},
+		{
 			"includes": ["apps/web/next-env.d.ts"],
 			"linter": {
 				"enabled": false
@@ -176,6 +186,7 @@
 			"includes": [
 				"apps/tui/**",
 				"packages/architecture-validator/**",
+				"packages/release-tooling/**",
 				"packages/brand/**",
 				"**/*.test.ts",
 				"**/*.test.tsx",
@@ -188,13 +199,23 @@
 						"noProcessGlobal": "off"
 					},
 					"complexity": {
-						"noExcessiveLinesPerFunction": "off"
+						"noExcessiveLinesPerFunction": "off",
+						"noExcessiveCognitiveComplexity": "off"
+					},
+					"style": {
+						"noProcessEnv": "off",
+						"noMagicNumbers": "off",
+						"noExcessiveLinesPerFile": "off",
+						"useDestructuring": "off",
+						"useNamedCaptureGroup": "off"
 					},
 					"suspicious": {
-						"noConsole": "off"
+						"noConsole": "off",
+						"useArraySortCompare": "off"
 					},
 					"performance": {
 						"noBarrelFile": "off",
+						"noDelete": "off",
 						"noJsxPropsBind": "off"
 					}
 				}

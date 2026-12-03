@@ -1,0 +1,8 @@
+{
+	"assessedAt": "2026-12-03T18:04:47.351Z",
+	"impact": "none",
+	"reason": "Release management foundation only (Changesets, Lefthook, CI/workflows, @tideview/release-tooling). No consumer-visible tideview behavior or npm publish; preserve tideview@0.0.1 until first approved publication.",
+	"packages": [],
+	"stagedPaths": ["biome.json", "pnpm-lock.yaml"],
+	"stagedFingerprint": "b063f9ba47c39eb3749e7653ac74088ef6af41481de2ebaccaba40c72097950d"
+}

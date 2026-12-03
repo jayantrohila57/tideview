@@ -1,0 +1,22 @@
+{
+	"name": "@tideview/release-tooling",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"license": "MIT",
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"test": "pnpm run build && node --import tsx --test \"test/**/*.test.ts\""
+	},
+	"dependencies": {
+		"semver": "^7.7.3"
+	},
+	"devDependencies": {
+		"@tideview/typescript-config": "workspace:*",
+		"@types/node": "^22.10.0",
+		"@types/semver": "^7.7.1",
+		"tsx": "^4.20.0",
+		"typescript": "^5.9.3"
+	}
+}

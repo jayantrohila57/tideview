@@ -35,13 +35,21 @@ pnpm validate
 
 Architecture rules are enforced by **`@tideview/architecture-validator`** (TypeScript AST analysis).
 
+## Commits and versioning
+
+1. Run **`pnpm validate`** (full gate).
+2. Add a **Changeset** (`pnpm changeset`) or stage an updated [`.release-impact/no-release.json`](./.release-impact/no-release.json) with `stagedFingerprint` and `stagedPaths` matching the staged impact files (`pnpm run release:cli print-no-release-hint` while changes are staged).
+3. Use **Conventional Commits** (enforced by Lefthook + commitlint).
+4. Run **`pnpm validate`** again before committing.
+
+See [docs/standards/GIT-WORKFLOW.md](./docs/standards/GIT-WORKFLOW.md) and [docs/standards/VERSIONING.md](./docs/standards/VERSIONING.md).
+
 ## Pull requests
 
-1. Branch from `main`.
-2. Keep changes focused.
-3. Run `pnpm validate`.
-4. Describe motivation and testing in the PR body.
+1. Branch from `dev` or `main` per [GIT-WORKFLOW.md](./docs/standards/GIT-WORKFLOW.md).
+2. Conventional **PR title** required.
+3. CI must pass (`pnpm validate`).
 
 ## Publishing `tideview` on npm
 
-Manual only — see [README.md](./README.md#npm-release). Do not change publish settings without explicit approval.
+Manual, protected workflows only — see [docs/standards/RELEASING.md](./docs/standards/RELEASING.md). **No publish during setup.** First target: `tideview@0.0.1`.

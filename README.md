@@ -42,7 +42,7 @@ Shared copy and versioning constants: **`@tideview/brand`**.
 ```bash
 pnpm install
 pnpm dev
-pnpm validate    # architecture, biome check, typecheck, build, test
+pnpm validate    # full quality + release policy gates
 ```
 
 Individual tasks:
@@ -54,8 +54,12 @@ pnpm check
 pnpm lint
 pnpm format:check
 pnpm test
+pnpm changeset
 pnpm verify:architecture
+pnpm release:dry-run
 ```
+
+Versioning: [docs/standards/VERSIONING.md](docs/standards/VERSIONING.md). Releasing: [docs/standards/RELEASING.md](docs/standards/RELEASING.md).
 
 ```bash
 pnpm --filter tideview dev
