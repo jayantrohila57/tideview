@@ -1,0 +1,7 @@
+{
+	"extends": "@tideview/typescript-config/tui.json",
+	"compilerOptions": {
+		"noEmit": true
+	},
+	"include": ["src"]
+}

@@ -1,0 +1,161 @@
+# Tideview architecture
+
+Tideview is a **capability-driven**, **plugin-oriented** monorepo for visualization-first container infrastructure.
+
+> **Packages** provide technical foundations.  
+> **Plugins** provide platform integrations.  
+> **Modules** provide product capabilities.  
+> **Apps** provide user experiences.
+
+## Workspace categories
+
+| Category     | Path         | Responsibility                                                                            |
+| ------------ | ------------ | ----------------------------------------------------------------------------------------- |
+| **Apps**     | `apps/*`     | Rendering, routing, composition, DI, platform-specific UI. No domain or engine logic.     |
+| **Modules**  | `modules/*`  | Product capabilities: domain logic, services, schemas, selectors, runtime-agnostic hooks. |
+| **Packages** | `packages/*` | Shared technical utilities: contracts, SDK, transport, config, TS presets.                |
+| **Plugins**  | `plugins/*`  | Docker / Podman / containerd (etc.): native APIs, discovery, normalization, streaming.    |
+
+### Current applications
+
+| Package         | Path       | Stack (target / current)                                       |
+| --------------- | ---------- | -------------------------------------------------------------- |
+| `tideview`      | `apps/tui` | OpenTUI + React (TUI); future: Ink, termcn per product roadmap |
+| `@tideview/web` | `apps/web` | Vite + React + shadcn (current); future: Next.js App Router    |
+
+## Dependency direction
+
+```mermaid
+flowchart TB
+  subgraph apps["apps/"]
+    TUI["tideview (TUI)"]
+    WEB["@tideview/web"]
+  end
+
+  subgraph modules["modules/"]
+    MOD["@tideview/module-*"]
+  end
+
+  subgraph packages["packages/"]
+    PKG["@tideview/*"]
+  end
+
+  subgraph plugins["plugins/"]
+    PLG["@tideview/plugin-*"]
+  end
+
+  TUI --> MOD
+  WEB --> MOD
+  TUI --> PKG
+  WEB --> PKG
+  TUI --> PLG
+  WEB --> PLG
+  MOD --> PKG
+  PLG --> PKG
+  PKG --> PKG
+```
+
+### Allowed dependencies
+
+- `apps` → `modules`, `packages`, `plugins`
+- `modules` → `packages`
+- `plugins` → `packages`
+- `packages` → `packages`
+
+### Prohibited dependencies
+
+- `packages` → `modules`, `plugins`, `apps`
+- `plugins` → `modules`, `apps`, other concrete `plugins`
+- `modules` → `apps`, concrete `plugins`
+- `apps` → other `apps`
+- Circular workspace dependencies
+- Cross-workspace imports via **relative paths into another workspace's source tree**
+
+Modules access platforms only through **contracts** and **injected plugin interfaces**, not direct plugin imports.
+
+## Workspace naming
+
+| Location          | npm name                  | Visibility                               |
+| ----------------- | ------------------------- | ---------------------------------------- |
+| `apps/tui`        | `tideview`                | **Public** (npm CLI)                     |
+| `apps/web`        | `@tideview/web`           | Private                                  |
+| `modules/<name>`  | `@tideview/module-<name>` | Private                                  |
+| `packages/<name>` | `@tideview/<name>`        | Private (unless published intentionally) |
+| `plugins/<name>`  | `@tideview/plugin-<name>` | Private                                  |
+
+Use `workspace:*` (or `workspace:^`) for internal dependencies.
+
+## Module structure convention
+
+When a capability module is implemented:
+
+```
+modules/<name>/
+├── src/
+│   ├── domain/
+│   ├── services/
+│   ├── operations/
+│   ├── schemas/
+│   ├── selectors/
+│   ├── hooks/
+│   ├── types.ts
+│   └── index.ts          # public API
+├── tests/
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+Create internal folders only when needed. Export only through `package.json#exports` — never deep-import another workspace's `src/`.
+
+## Plugin architecture
+
+Each plugin will:
+
+1. Declare capabilities against `@tideview/plugin-sdk`
+2. Manage connections to the platform API / socket
+3. Discover and normalize resources for modules
+4. Stream events and translate errors into shared contract types
+5. Remain free of UI and module-specific logic
+
+Registration and lookup flow (future): `@tideview/plugin-registry` + `@tideview/contracts`.
+
+## Public API boundaries
+
+- **Apps** compose modules and wire plugins; they do not own business rules.
+- **Modules** expose stable, versioned entrypoints; visualization **models** live here, not in renderers.
+- **Packages** expose small, well-tested primitives (graph math, logging, transport).
+- **Plugins** expose platform adapters behind SDK interfaces only.
+
+## Server-side and security boundaries
+
+- Privileged operations (sockets, host paths, engine credentials) stay in **plugins** and optional future server runtimes — not in browser bundles.
+- Web apps must not bundle native FFI, container sockets, or unrestricted Node APIs.
+- Transport layers (`@tideview/transport`, future) should enforce auth and capability checks at boundaries.
+
+## Adding a new capability
+
+1. Add or extend a **module** under `modules/<name>` with tests and a documented public API.
+2. If platform-specific, extend or add a **plugin** — do not embed engine calls in modules or apps.
+3. Share types through `@tideview/contracts`; register plugins via `@tideview/plugin-registry` when implemented.
+4. Wire the module into **apps** through composition roots (DI), not cross-imports.
+5. Run `pnpm verify:architecture` and full CI checks.
+
+## Tooling
+
+- **TypeScript:** `@tideview/typescript-config` (strict presets for Node, web, TUI).
+- **Lint / format:** Biome at repository root.
+- **Tasks:** Turborepo (`build`, `dev`, `typecheck`, `test`, `lint`).
+- **Boundaries:** `pnpm verify:architecture` — workspace dependency graph and forbidden import patterns.
+
+## Planned layout
+
+```
+tideview/
+├── apps/tui, apps/web
+├── modules/{platforms,containers,images,...}
+├── packages/{contracts,plugin-sdk,...,typescript-config}
+└── plugins/{docker,podman,containerd}
+```
+
+Reserved directories may contain README-only placeholders until implementation begins. Do not add empty `package.json` files for scaffolding.
