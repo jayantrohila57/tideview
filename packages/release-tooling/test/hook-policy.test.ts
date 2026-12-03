@@ -6,20 +6,21 @@ import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(new URL("../../..", import.meta.url)));
 
-it("commitlint rejects malformed commit message", () => {
-	const result = spawnSync("pnpm", ["exec", "commitlint"], {
+function runCommitlint(message: string) {
+	return spawnSync("pnpm", ["exec", "commitlint"], {
 		cwd: root,
-		input: "not a conventional commit\n",
+		input: `${message}\n`,
 		encoding: "utf8",
+		shell: process.platform === "win32",
 	});
+}
+
+it("commitlint rejects malformed commit message", () => {
+	const result = runCommitlint("not a conventional commit");
 	assert.notEqual(result.status, 0);
 });
 
 it("commitlint accepts conventional commit", () => {
-	const result = spawnSync("pnpm", ["exec", "commitlint"], {
-		cwd: root,
-		input: "chore(release): validate hook policy fixture\n",
-		encoding: "utf8",
-	});
-	assert.equal(result.status, 0);
+	const result = runCommitlint("chore(release): validate hook policy fixture");
+	assert.equal(result.status, 0, result.stderr);
 });
