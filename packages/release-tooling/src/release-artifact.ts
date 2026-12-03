@@ -81,17 +81,34 @@ export function smokeInstallEnv(ignoreScripts: boolean): NodeJS.ProcessEnv {
 	return env;
 }
 
+/** Build tideview and all workspace build dependencies (Turbo `^build` graph). */
+export function buildTideviewRelease(root: string): void {
+	const build = spawnSync(
+		"pnpm",
+		["exec", "turbo", "run", "build", "--filter=...tideview"],
+		{
+			cwd: root,
+			stdio: "inherit",
+		},
+	);
+	if (build.status !== 0) {
+		throw new Error(
+			`tideview release build failed (exit ${build.status ?? 1}).`,
+		);
+	}
+	const brandDist = join(root, "packages", "brand", "dist", "index.js");
+	if (!existsSync(brandDist)) {
+		throw new Error(
+			`Workspace dependency build incomplete: missing ${brandDist}`,
+		);
+	}
+}
+
 export function packTideview(
 	root: string,
 	channel: "stable" | "canary",
 ): ReleaseArtifactManifest {
-	const build = spawnSync("pnpm", ["--filter", "tideview", "build"], {
-		cwd: root,
-		stdio: "inherit",
-	});
-	if (build.status !== 0) {
-		throw new Error(`tideview build failed (exit ${build.status ?? 1}).`);
-	}
+	buildTideviewRelease(root);
 	const pack = spawnSync("npm", ["pack", "--pack-destination", root], {
 		cwd: join(root, "apps", "tui"),
 		stdio: "inherit",

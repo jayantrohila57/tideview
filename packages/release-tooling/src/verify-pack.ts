@@ -62,7 +62,7 @@ export function validatePackManifest(
 	const mainBin = join(root, "apps", "tui", "dist", "main.js");
 	if (!existsSync(mainBin)) {
 		errors.push(
-			"Build output apps/tui/dist/main.js missing — run pnpm --filter tideview build.",
+			"Build output apps/tui/dist/main.js missing — run pnpm exec turbo run build --filter=...tideview.",
 		);
 	}
 
