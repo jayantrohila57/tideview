@@ -7,7 +7,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit -p tsconfig.json",
-		"test": "pnpm run build && node --import tsx --test test/"
+		"test": "pnpm run build && node ../../scripts/run-package-tests.mjs test"
 	},
 	"dependencies": {
 		"semver": "^7.7.3"

@@ -44,7 +44,7 @@
 		"build": "node scripts/build.mjs",
 		"dev": "tsx watch src/main.tsx",
 		"typecheck": "tsc --noEmit -p tsconfig.json",
-		"test": "pnpm run build && node --import tsx --test test/",
+		"test": "pnpm run build && node ../../scripts/run-package-tests.mjs test",
 		"prepublishOnly": "pnpm run build"
 	},
 	"dependencies": {

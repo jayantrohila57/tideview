@@ -1,7 +1,7 @@
 {
-	"assessedAt": "2026-12-03T18:16:49.880Z",
+	"assessedAt": "2026-12-03T18:19:53.605Z",
 	"impact": "none",
-	"reason": "CI fixes only: Node 20 discovers tests via test/ directory; .gitattributes enforces LF on Windows. No consumer-visible tideview release.",
+	"reason": "Cross-platform node:test discovery via scripts/run-package-tests.mjs only; no tideview npm release.",
 	"packages": [],
 	"stagedPaths": [
 		"apps/tui/package.json",
