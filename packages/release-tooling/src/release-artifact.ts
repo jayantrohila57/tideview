@@ -284,7 +284,11 @@ function runScriptPtySmoke(
 ): PtySmokeResult {
 	const quoted = shellQuoteSingle(tideviewBin);
 	// tideview must be script's main process (not stdin from a pipe) so Ink gets a PTY.
-	const startup = runScriptSession(quoted, env, 8000);
+	const startup = runScriptSession(
+		`timeout -s INT 7 ${quoted} || test $? -eq 124 -o $? -eq 130`,
+		env,
+		12_000,
+	);
 	const normalized = normalizePtyText(startup.combined);
 	const compact = normalized.replace(/\s/gu, "");
 	const taglineOk =
