@@ -1,0 +1,11 @@
+{
+	"assessedAt": "2026-12-03T18:19:53.605Z",
+	"impact": "none",
+	"reason": "Cross-platform node:test discovery via scripts/run-package-tests.mjs only; no tideview npm release.",
+	"packages": [],
+	"stagedPaths": [
+		"apps/tui/package.json",
+		"packages/architecture-validator/package.json"
+	],
+	"stagedFingerprint": "ba8f2615f1ba2392a813c8d8760813194909ce03b13d452deae2eb95d061c18b"
+}

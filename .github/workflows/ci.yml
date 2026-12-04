@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 concurrency:
@@ -57,18 +57,33 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build tideview CLI
-        run: pnpm --filter tideview build
+      - name: Release dry-run (pack + install smoke)
+        run: pnpm release:dry-run
 
-      - name: Pack and smoke install
-        run: |
-          cd apps/tui
-          npm pack --dry-run
-          npm pack
-          mv tideview-0.0.1.tgz "$GITHUB_WORKSPACE/tideview-smoke.tgz"
-          mkdir -p "$RUNNER_TEMP/tv-install"
-          cd "$RUNNER_TEMP/tv-install"
-          npm init -y >/dev/null
-          npm install "$GITHUB_WORKSPACE/tideview-smoke.tgz"
-          npx tideview --version
-          npx tideview --help | head -5
+  release-policy:
+    name: Release policy (ubuntu)
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release:check
+
+  canary-dry-run:
+    name: Canary artifact dry-run (ubuntu)
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release:canary:dry-run

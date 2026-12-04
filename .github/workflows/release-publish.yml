@@ -1,0 +1,61 @@
+name: Release publish (stable)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type PUBLISH to authorize stable npm publish (latest tag)"
+        required: true
+        type: string
+
+concurrency:
+  group: npm-publish-tideview
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish tideview (latest)
+    runs-on: ubuntu-latest
+    environment: npm-publish-stable
+    if: github.event.inputs.confirm == 'PUBLISH'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Full validation
+        run: pnpm validate && pnpm release:check
+
+      - name: Pack artifact
+        run: pnpm release:pack
+
+      - name: Record artifact metadata
+        run: |
+          SHA=$(node -p "require('./.release-artifact/manifest.json').sha256")
+          TARBALL=$(node -p "require('./.release-artifact/manifest.json').tarballPath")
+          echo "TIDEVIEW_RELEASE_TARBALL=$TARBALL" >> "$GITHUB_ENV"
+          echo "TIDEVIEW_RELEASE_TARBALL_SHA256=$SHA" >> "$GITHUB_ENV"
+
+      - name: Dry-run install smoke (validated tarball only)
+        env:
+          TIDEVIEW_RELEASE_SKIP_PACK: "1"
+        run: pnpm release:dry-run
+
+      - name: Publish (guarded)
+        env:
+          TIDEVIEW_RELEASE_PUBLISH: "1"
+          TIDEVIEW_RELEASE_DIST_TAG: latest
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm release:publish

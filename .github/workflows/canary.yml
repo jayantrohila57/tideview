@@ -1,0 +1,78 @@
+name: Canary release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (no npm publish)"
+        type: boolean
+        default: true
+      confirm:
+        description: "Type CANARY to publish (ignored when dry_run is true)"
+        required: false
+        type: string
+
+concurrency:
+  group: npm-publish-tideview
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  canary:
+    name: Canary tideview
+    runs-on: ubuntu-latest
+    environment: npm-publish-canary
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Policy checks
+        run: pnpm validate && pnpm release:canary:check
+
+      - name: Snapshot version (ephemeral)
+        run: |
+          pnpm exec changeset version --snapshot canary
+          cat apps/tui/package.json | head -5
+
+      - name: Build and pack
+        env:
+          TIDEVIEW_RELEASE_CHANNEL: canary
+        run: pnpm release:canary:pack
+
+      - name: Record artifact metadata
+        run: |
+          SHA=$(node -p "require('./.release-artifact/manifest.json').sha256")
+          TARBALL=$(node -p "require('./.release-artifact/manifest.json').tarballPath")
+          echo "TIDEVIEW_RELEASE_TARBALL=$TARBALL" >> "$GITHUB_ENV"
+          echo "TIDEVIEW_RELEASE_TARBALL_SHA256=$SHA" >> "$GITHUB_ENV"
+
+      - name: Install smoke (validated tarball only)
+        env:
+          TIDEVIEW_RELEASE_SKIP_PACK: "1"
+        run: pnpm release:dry-run
+
+      - name: Publish canary tag
+        if: ${{ inputs.dry_run == false && inputs.confirm == 'CANARY' }}
+        env:
+          TIDEVIEW_RELEASE_PUBLISH: "1"
+          TIDEVIEW_RELEASE_DIST_TAG: canary
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm release:publish
+
+      - name: Skip publish (dry run)
+        if: ${{ inputs.dry_run }}
+        run: echo "Dry run — snapshot version not committed; canary tag not published."

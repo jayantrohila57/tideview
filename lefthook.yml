@@ -1,0 +1,24 @@
+# Tideview Git hooks — deterministic quality and release-impact gates.
+# Install: pnpm install (prepare) or `pnpm exec lefthook install`
+# Do not bypass with --no-verify.
+
+pre-commit:
+  parallel: false
+  commands:
+    validate-initial:
+      run: pnpm validate:commit:initial
+    release-impact:
+      run: pnpm verify:release-impact
+    validate-final:
+      run: pnpm validate:commit:final
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  parallel: false
+  commands:
+    verify-versions:
+      run: pnpm verify:versions

@@ -11,6 +11,9 @@ out
 # Turborepo
 .turbo
 
+# Release pack output (regenerate via pnpm release:pack)
+.release-artifact
+
 # Environment
 .env
 .env.*
