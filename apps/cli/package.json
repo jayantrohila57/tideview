@@ -1,6 +1,6 @@
 {
 	"name": "tideview",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "Visualization-first container infrastructure — terminal and local web dashboard.",
 	"type": "module",
 	"license": "MIT",
