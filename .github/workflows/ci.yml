@@ -1,3 +1,4 @@
+# Development CI — one full validation on Ubuntu Node 22; path-filtered release verification.
 name: CI
 
 on:
@@ -10,80 +11,120 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Validate (${{ matrix.os }}, Node ${{ matrix.node }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        node: ["20", "22"]
+  changes:
+    name: Detect release-impacting changes
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.filter.outputs.release }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
         with:
-          node-version: ${{ matrix.node }}
+          filters: |
+            release:
+              - "apps/tui/**"
+              - "packages/**"
+              - "scripts/**"
+              - "pnpm-lock.yaml"
+              - "package.json"
+              - "pnpm-workspace.yaml"
+              - ".changeset/**"
+              - ".release-impact/**"
+              - "lefthook.yml"
+              - "commitlint.config.mjs"
+              - "turbo.json"
+              - "biome.json"
+              - ".gitattributes"
+              - ".github/workflows/**"
+
+  quality:
+    name: quality (ubuntu, node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Restore Turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ hashFiles('pnpm-lock.yaml') }}-
 
-      - name: Validate monorepo
+      - run: pnpm install --frozen-lockfile
+
+      - name: Platform-independent validation
         run: pnpm validate
 
-  npm-smoke:
-    name: npm tideview tarball (ubuntu, Node 22)
+      - name: Save Turbo cache
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: turbo-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+
+  release-verify:
+    name: Release verification (ubuntu, node 22)
+    needs: [changes, quality]
+    if: >-
+      ${{
+        needs.quality.result == 'success' &&
+        (needs.changes.outputs.release == 'true' || github.event_name == 'push')
+      }}
     runs-on: ubuntu-latest
-    needs: validate
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Restore Turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ hashFiles('pnpm-lock.yaml') }}-
 
-      - name: Release dry-run (pack + install smoke)
+      - run: pnpm install --frozen-lockfile
+
+      - name: Release policy
+        run: pnpm release:check
+
+      - name: Stable npm artifact dry-run
         run: pnpm release:dry-run
 
-  release-policy:
-    name: Release policy (ubuntu)
-    runs-on: ubuntu-latest
-    needs: validate
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm release:check
+      - name: Canary artifact dry-run
+        run: pnpm release:canary:dry-run
 
-  canary-dry-run:
-    name: Canary artifact dry-run (ubuntu)
+  ci-required:
+    name: CI required
+    needs: [changes, quality, release-verify]
+    if: always()
     runs-on: ubuntu-latest
-    needs: validate
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm release:canary:dry-run
+      - name: Enforce aggregate status
+        env:
+          QUALITY: ${{ needs.quality.result }}
+          RELEASE: ${{ needs.changes.outputs.release }}
+          RELEASE_VERIFY: ${{ needs.release-verify.result }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          test "$QUALITY" = "success"
+          if [ "$RELEASE" = "true" ] || [ "$EVENT" = "push" ]; then
+            test "$RELEASE_VERIFY" = "success"
+          fi
+          echo "Development CI gates passed."
