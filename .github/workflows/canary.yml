@@ -26,9 +26,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: npm-publish-canary
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout dev with full history
+        uses: actions/checkout@v4
         with:
           ref: dev
+          fetch-depth: 0
+
+      - name: Ensure main ref for Changesets baseBranch
+        run: git fetch --no-tags origin main:main
 
       - uses: pnpm/action-setup@v4
 
