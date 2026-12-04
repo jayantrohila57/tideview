@@ -253,36 +253,47 @@ function normalizePtyText(text: string): string {
 	return stripAnsi(text).replace(/\r?\n/gu, "");
 }
 
+function runScriptSession(
+	command: string,
+	env: NodeJS.ProcessEnv,
+	timeoutMs: number,
+): { combined: string; status: number | null; signal: NodeJS.Signals | null } {
+	const transcriptPath = join(
+		tmpdir(),
+		`tideview-script-${process.pid}-${Date.now()}.log`,
+	);
+	try {
+		const result = spawnSync("script", ["-q", "-c", command, transcriptPath], {
+			encoding: "utf8",
+			env: { ...env, TERM: "xterm-color" },
+			timeout: timeoutMs,
+		});
+		const fromFile = existsSync(transcriptPath)
+			? readFileSync(transcriptPath, "utf8")
+			: "";
+		const combined = `${fromFile}\n${result.stdout}\n${result.stderr}`;
+		return { combined, status: result.status, signal: result.signal };
+	} finally {
+		rmSync(transcriptPath, { force: true });
+	}
+}
+
 function runScriptPtySmoke(
 	tideviewBin: string,
 	env: NodeJS.ProcessEnv,
 ): PtySmokeResult {
 	const quoted = shellQuoteSingle(tideviewBin);
 	// tideview must be script's main process (not stdin from a pipe) so Ink gets a PTY.
-	const startup = spawnSync("script", ["-q", "-c", quoted, "/dev/null"], {
-		encoding: "utf8",
-		env: { ...env, TERM: "xterm-color" },
-		timeout: 6000,
-	});
-	const combinedStartup = `${startup.stdout}\n${startup.stderr}`;
-	const normalized = normalizePtyText(combinedStartup);
+	const startup = runScriptSession(quoted, env, 8000);
+	const normalized = normalizePtyText(startup.combined);
 	const compact = normalized.replace(/\s/gu, "");
 	const taglineOk =
 		compact.includes("Seewhatyou'rerunning") ||
 		compact.includes("PressqorEsctoexit");
-	const sigint = spawnSync(
-		"script",
-		[
-			"-q",
-			"-c",
-			`${quoted} & pid=$!; sleep 0.6; kill -INT $pid; wait $pid`,
-			"/dev/null",
-		],
-		{
-			encoding: "utf8",
-			env: { ...env, TERM: "xterm-color" },
-			timeout: 15_000,
-		},
+	const sigint = runScriptSession(
+		`${quoted} & pid=$!; sleep 0.6; kill -INT $pid; wait $pid`,
+		env,
+		15_000,
 	);
 	const sigintOk = (sigint.status ?? 1) === 0 || sigint.signal === "SIGINT";
 	const sttyAfter = spawnSync("stty", ["-a"], { encoding: "utf8", env });
