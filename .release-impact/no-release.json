@@ -1,11 +1,11 @@
 {
-	"assessedAt": "2026-12-03T18:19:53.605Z",
+	"assessedAt": "2026-12-04T08:25:00.000Z",
 	"impact": "none",
-	"reason": "Cross-platform node:test discovery via scripts/run-package-tests.mjs only; no tideview npm release.",
+	"reason": "CLI Turbo embed regression test fix only; no tideview npm version change (pending architecture-foundation changeset).",
 	"packages": [],
 	"stagedPaths": [
-		"apps/tui/package.json",
-		"packages/architecture-validator/package.json"
+		".release-impact/no-release.json",
+		"apps/cli/test/turbo-web-embed.test.ts"
 	],
-	"stagedFingerprint": "ba8f2615f1ba2392a813c8d8760813194909ce03b13d452deae2eb95d061c18b"
+	"stagedFingerprint": "663da3211c9bec1567d620ac159d97eb336aa3d1d7e423476eadf162bc9655cc"
 }
