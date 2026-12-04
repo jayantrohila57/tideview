@@ -27,7 +27,7 @@
 		"release:cli": "pnpm --filter @tideview/release-tooling build && node packages/release-tooling/dist/cli.js",
 		"changeset": "changeset",
 		"changeset:status": "changeset status",
-		"version:packages": "changeset version",
+		"version:packages": "changeset version && pnpm exec biome format --write --no-errors-on-unmatched apps/cli/CHANGELOG.md",
 		"validate": "pnpm verify:architecture && pnpm check && pnpm typecheck && pnpm build && pnpm test && pnpm verify:changesets && pnpm verify:versions",
 		"validate:runtime": "pnpm build && pnpm test",
 		"validate:commit:initial": "pnpm run release:cli validate-commit-initial",
