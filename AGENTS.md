@@ -52,6 +52,10 @@ See `docs/standards/CI-CD.md`, `docs/standards/GIT-WORKFLOW.md`, and `docs/stand
 
 Agents must **never** merge, publish, or change branch protection without explicit user approval.
 
+## Engineering foundation (frozen)
+
+Release tooling, CI/CD (`CI required`, stable matrix, canary/stable workflows), branch protection on **`main`** / **`dev`**, and **`tideview@0.0.1`** on npm are in place. **Product development** uses feature branches → **`dev`** → **`main`** with existing validation and Changesets. Do not expand CI/CD or release infrastructure unless explicitly requested.
+
 ## Boundaries enforced by tooling
 
 - Workspace `package.json` dependency direction and cycles
