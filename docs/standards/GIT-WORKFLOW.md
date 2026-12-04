@@ -2,11 +2,11 @@
 
 ## Branches
 
-| Branch               | Role                                                 |
-| -------------------- | ---------------------------------------------------- |
-| `main`               | Stable; release PRs; npm `latest`                    |
-| `dev`                | Integration; canary source (create when team adopts) |
-| `feat/*`, `fix/*`, … | Short-lived work branches                            |
+| Branch               | Role                              |
+| -------------------- | --------------------------------- |
+| `main`               | Stable; release PRs; npm `latest` |
+| `dev`                | Integration; canary source        |
+| `feat/*`, `fix/*`, … | Short-lived work branches         |
 
 ## Commit workflow (mandatory)
 
@@ -34,12 +34,18 @@ Install: `pnpm install` (`prepare` runs `lefthook install`). **Do not use `--no-
 
 ## GitHub protection (configure manually)
 
-Documented required checks for `main` / `dev`:
+Target branches: **`main`**, **`dev`**.
 
-- `Validate (ubuntu-latest, Node 22)` (or matrix equivalent)
-- `Release policy (ubuntu)`
-- `Conventional PR title` (when using PR flow)
+| Setting                | Value                    |
+| ---------------------- | ------------------------ |
+| Require pull request   | Yes                      |
+| Required status check  | **`CI required`**        |
+| Optional check         | `Conventional PR title`  |
+| Require linear history | Yes (squash or rebase)   |
+| Block force push       | Yes                      |
+| Block branch deletion  | Yes                      |
+| Require approvals      | **No** (solo maintainer) |
 
-Solo maintainers: avoid review rules that block self-merge; still require CI.
+**Stable releases:** full OS × Node matrix runs in **`release-publish.yml`**, not on every PR.
 
-See [CI-CD.md](./CI-CD.md).
+See [CI-CD.md](./CI-CD.md) and [RELEASING.md](./RELEASING.md).
