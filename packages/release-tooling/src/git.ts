@@ -19,6 +19,15 @@ export function stagedDiff(): string {
 	return git(["diff", "--cached"]);
 }
 
+/** Reads a path from the index (including staged deletions). */
+export function stagedFileContent(relPath: string): string | null {
+	try {
+		return git(["show", `:${relPath}`]);
+	} catch {
+		return null;
+	}
+}
+
 export function workingTreeDiffNameOnly(): string[] {
 	const out = git(["diff", "--name-only"]);
 	if (!out) {
