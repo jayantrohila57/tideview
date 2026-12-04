@@ -15,11 +15,11 @@ export function validatePackManifest(
 	options: PackValidationOptions,
 ): string[] {
 	const errors: string[] = [];
-	const tuiPkgPath = join(root, "apps", "tui", "package.json");
-	if (!existsSync(tuiPkgPath)) {
-		return ["apps/tui/package.json missing."];
+	const cliPkgPath = join(root, "apps", "cli", "package.json");
+	if (!existsSync(cliPkgPath)) {
+		return ["apps/cli/package.json missing."];
 	}
-	const pkg = JSON.parse(readFileSync(tuiPkgPath, "utf8")) as Record<
+	const pkg = JSON.parse(readFileSync(cliPkgPath, "utf8")) as Record<
 		string,
 		unknown
 	>;
@@ -59,10 +59,16 @@ export function validatePackManifest(
 		errors.push("tideview package must declare engines.");
 	}
 
-	const mainBin = join(root, "apps", "tui", "dist", "main.js");
+	const mainBin = join(root, "apps", "cli", "dist", "main.js");
+	const webAssets = join(root, "apps", "cli", "dist", "web", "index.html");
 	if (!existsSync(mainBin)) {
 		errors.push(
-			"Build output apps/tui/dist/main.js missing — run pnpm exec turbo run build --filter=...tideview.",
+			"Build output apps/cli/dist/main.js missing — run pnpm exec turbo run build --filter=...tideview.",
+		);
+	}
+	if (!existsSync(webAssets)) {
+		errors.push(
+			"Bundled web assets apps/cli/dist/web/index.html missing — rebuild tideview.",
 		);
 	}
 

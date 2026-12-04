@@ -1,63 +1,15 @@
 {
-	"name": "tideview",
-	"version": "0.0.1",
-	"description": "Visualization-first container management for the terminal — see what you're running.",
-	"type": "module",
+	"name": "@tideview/tui-app",
+	"private": true,
+	"version": "0.0.0",
 	"license": "MIT",
-	"keywords": [
-		"tideview",
-		"tui",
-		"terminal",
-		"containers",
-		"docker",
-		"podman",
-		"visualization",
-		"ink",
-		"termcn"
-	],
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/jayantrohila57/tideview.git",
-		"directory": "apps/tui"
-	},
-	"bugs": {
-		"url": "https://github.com/jayantrohila57/tideview/issues"
-	},
-	"homepage": "https://github.com/jayantrohila57/tideview#readme",
-	"bin": {
-		"tideview": "./dist/main.js"
-	},
-	"files": [
-		"dist/main.js",
-		"dist/main.js.map",
-		"README.md",
-		"LICENSE"
-	],
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
-	},
-	"engines": {
-		"node": ">=20.11.0"
-	},
 	"scripts": {
-		"build": "node scripts/build.mjs",
-		"dev": "tsx watch src/main.tsx",
-		"typecheck": "tsc --noEmit -p tsconfig.json",
-		"test": "pnpm run build && node ../../scripts/run-package-tests.mjs test",
-		"prepublishOnly": "pnpm run build"
-	},
-	"dependencies": {
-		"ink": "^6.8.0",
-		"react": "^19.2.0"
+		"dev": "pnpm --filter tideview run dev:tui",
+		"typecheck": "pnpm --filter @tideview/tui typecheck",
+		"build": "pnpm --filter @tideview/tui build",
+		"test": "pnpm --filter tideview test"
 	},
 	"devDependencies": {
-		"@tideview/brand": "workspace:*",
-		"@tideview/typescript-config": "workspace:*",
-		"@types/node": "^22.10.0",
-		"@types/react": "^19.2.0",
-		"esbuild": "^0.25.9",
-		"tsx": "^4.20.0",
-		"typescript": "^5.9.3"
+		"@tideview/typescript-config": "workspace:*"
 	}
 }

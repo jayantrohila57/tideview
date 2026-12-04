@@ -23,7 +23,7 @@ export const NO_RELEASE_ASSESSMENT_PATH = ".release-impact/no-release.json";
  * changed (excluding docs-only subtrees).
  */
 export const RELEASE_IMPACT_PATH_PREFIXES = [
-	"apps/tui/",
+	"apps/cli/",
 	"apps/web/",
 	"packages/brand/",
 	"packages/architecture-validator/",

@@ -25,7 +25,7 @@ Tideview separates **development CI**, **stable compatibility**, **stable public
 
 ### Path filter (release-sensitive)
 
-Changes under `apps/tui`, `packages/`, lockfile, Changesets, workflows, etc. trigger **Release verification**. Docs-only PRs skip release dry-runs.
+Changes under `apps/cli`, `apps/web`, `packages/tui`, `packages/server`, other `packages/`, lockfile, Changesets, workflows, etc. trigger **Release verification**. Docs-only PRs skip release dry-runs.
 
 ### Caching and concurrency
 

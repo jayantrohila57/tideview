@@ -34,7 +34,7 @@ const CANARY_VERSION_OUTPUT_PATTERN = /Tideview/u;
 
 function readTideviewVersion(root: string): string {
 	const pkg = JSON.parse(
-		readFileSync(join(root, "apps", "tui", "package.json"), "utf8"),
+		readFileSync(join(root, "apps", "cli", "package.json"), "utf8"),
 	) as { version: string };
 	return pkg.version;
 }
@@ -123,14 +123,16 @@ export interface CanaryDryRunReport {
 	message: string;
 }
 
-export function runCanaryDryRun(root: string): CanaryDryRunReport[] {
+export async function runCanaryDryRun(
+	root: string,
+): Promise<CanaryDryRunReport[]> {
 	const rootVersionBefore = readTideviewVersion(root);
 	const changesetCountBefore = listChangesetFiles(
 		join(root, ".changeset"),
 	).length;
 
 	return [
-		runCanaryWithFixtureChangeset(
+		await runCanaryWithFixtureChangeset(
 			root,
 			rootVersionBefore,
 			changesetCountBefore,
@@ -208,11 +210,11 @@ function runCanaryNoPendingChangeset(
 	}
 }
 
-function runCanaryWithFixtureChangeset(
+async function runCanaryWithFixtureChangeset(
 	root: string,
 	rootVersionBefore: string,
 	changesetCountBefore: number,
-): CanaryDryRunReport {
+): Promise<CanaryDryRunReport> {
 	let copy: string | undefined;
 	try {
 		copy = cloneRepoSnapshot(root);
@@ -259,10 +261,11 @@ function runCanaryWithFixtureChangeset(
 		if (!existsSync(manifest.tarballPath)) {
 			throw new Error("Canary pack missing tarball.");
 		}
-		const smoke = runTarballInstallSmoke({
+		const smoke = await runTarballInstallSmoke({
 			tarballPath: manifest.tarballPath,
 			ignoreScripts: true,
 			ptyInteractive: true,
+			webSmoke: true,
 			expectedVersionPattern: CANARY_VERSION_OUTPUT_PATTERN,
 		});
 		process.stdout.write(

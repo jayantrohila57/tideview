@@ -1,0 +1,11 @@
+{
+	"name": "@tideview/server-app",
+	"private": true,
+	"version": "0.0.0",
+	"license": "MIT",
+	"scripts": {
+		"dev": "pnpm --filter tideview run dev:server",
+		"typecheck": "pnpm --filter @tideview/server typecheck",
+		"build": "pnpm --filter @tideview/server build"
+	}
+}

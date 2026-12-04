@@ -15,8 +15,8 @@ Tideview is **visualization-first** and **plugin-driven**. Do not add container 
 
 ## Applications
 
-- **`tideview`** (`apps/tui`) — public npm CLI. **Ink 6 + React 19** on **Node.js >= 20.11**. Terminal styling follows the **termcn** / Ink component pattern (no Portcn dependency; no OpenTUI/Bun/FFI).
-- **`@tideview/web`** (`apps/web`) — private **Next.js 15 App Router**, shadcn/ui, Tailwind v4, Lucide.
+- **`tideview`** (`apps/cli`) — public npm CLI (`tui` + local `web`). **`@tideview/tui`** (Ink), **`@tideview/web`** (Vite), **`@tideview/server`** (Fastify) are independent interfaces composed by the CLI; **`apps/tui`** / **`apps/server`** are thin dev entrypoints only. **Node.js >= 20.11**.
+- **`@tideview/web`** (`apps/web`) — private **Vite** dashboard, Tailwind v4, TanStack Router/Query, Lucide.
 
 Shared copy: `@tideview/brand`.
 
@@ -68,5 +68,5 @@ Release tooling, CI/CD (`CI required`, stable matrix, canary/stable workflows), 
 - Add engine integrations or privileged sockets to the web bundle.
 - Create empty `package.json` placeholders under `modules/` or `plugins/`.
 - Bump versions manually in `package.json` — use Changesets.
-- Publish or change `apps/tui` npm settings without explicit approval.
+- Publish or change `apps/cli` npm settings without explicit approval.
 - Depend on **Portcn** or any external product codebase.

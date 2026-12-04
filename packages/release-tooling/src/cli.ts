@@ -109,7 +109,7 @@ function cmdReleaseCheck(): void {
 
 function readTideviewManifest(): { name: string; version: string } {
 	return JSON.parse(
-		readFileSync(join(root, "apps", "tui", "package.json"), "utf8"),
+		readFileSync(join(root, "apps", "cli", "package.json"), "utf8"),
 	) as { name: string; version: string };
 }
 
@@ -125,7 +125,7 @@ function cmdReleasePack(): void {
 	);
 }
 
-function cmdReleaseDryRun(): void {
+async function cmdReleaseDryRun(): Promise<void> {
 	const skipPack = process.env.TIDEVIEW_RELEASE_SKIP_PACK === "1";
 	let tarball = process.env.TIDEVIEW_RELEASE_TARBALL;
 	let sha256 = process.env.TIDEVIEW_RELEASE_TARBALL_SHA256;
@@ -157,25 +157,29 @@ function cmdReleaseDryRun(): void {
 		}
 		process.stdout.write(`Tarball SHA-256 verified: ${sha256}\n`);
 	}
-	const ignoreSmoke = runTarballInstallSmoke({
+	const ignoreSmoke = await runTarballInstallSmoke({
 		tarballPath: tarball,
 		ignoreScripts: true,
 		ptyInteractive: true,
+		webSmoke: true,
 	});
 	process.stdout.write(ignoreSmoke.versionStdout);
 	process.stdout.write("Dry-run install smoke (ignore-scripts) OK.\n");
 	if (ignoreSmoke.ptyMessage) {
 		process.stdout.write(`${ignoreSmoke.ptyMessage}\n`);
 	}
+	process.stdout.write("Tarball web smoke OK.\n");
 	try {
-		const normalSmoke = runTarballInstallSmoke({
+		const normalSmoke = await runTarballInstallSmoke({
 			tarballPath: tarball,
 			ignoreScripts: false,
 			ptyInteractive: false,
+			webSmoke: true,
 		});
 		process.stdout.write(
 			`Normal npm install smoke OK: ${normalSmoke.versionStdout.trim()}\n`,
 		);
+		process.stdout.write("Normal install web smoke OK.\n");
 	} catch (error) {
 		process.stderr.write(
 			`Normal npm install smoke skipped or failed: ${error instanceof Error ? error.message : error}\n`,
@@ -253,8 +257,8 @@ function cmdPrintNoReleaseHint(): void {
 	process.stdout.write(`${JSON.stringify(payload, null, "\t")}\n`);
 }
 
-function cmdCanaryDryRun(): void {
-	const reports = runCanaryDryRun(root);
+async function cmdCanaryDryRun(): Promise<void> {
+	const reports = await runCanaryDryRun(root);
 	let failed = false;
 	for (const report of reports) {
 		process.stdout.write(
@@ -276,46 +280,54 @@ function cmdCanaryDryRun(): void {
 }
 
 const command = process.argv[2];
-switch (command) {
-	case "verify-versions":
-		cmdVerifyVersions();
-		break;
-	case "verify-changesets":
-		cmdVerifyChangesets();
-		break;
-	case "verify-release-impact":
-		cmdVerifyReleaseImpact();
-		break;
-	case "validate-commit-initial":
-		cmdValidateCommitInitial();
-		break;
-	case "validate-commit-final":
-		cmdValidateCommitFinal();
-		break;
-	case "release-check":
-		cmdReleaseCheck();
-		break;
-	case "release-pack":
-		cmdReleasePack();
-		break;
-	case "release-dry-run":
-		cmdReleaseDryRun();
-		break;
-	case "release-publish":
-		cmdReleasePublish();
-		break;
-	case "canary-check":
-		cmdCanaryCheck();
-		break;
-	case "canary-dry-run":
-		cmdCanaryDryRun();
-		break;
-	case "print-no-release-hint":
-		cmdPrintNoReleaseHint();
-		break;
-	default:
-		process.stderr.write(
-			"Usage: node cli.js <verify-versions|verify-changesets|verify-release-impact|validate-commit-initial|validate-commit-final|release-check|release-pack|release-dry-run|release-publish|canary-check|canary-dry-run|print-no-release-hint>\n",
-		);
-		process.exit(1);
+async function runCli(): Promise<void> {
+	switch (command) {
+		case "verify-versions":
+			cmdVerifyVersions();
+			break;
+		case "verify-changesets":
+			cmdVerifyChangesets();
+			break;
+		case "verify-release-impact":
+			cmdVerifyReleaseImpact();
+			break;
+		case "validate-commit-initial":
+			cmdValidateCommitInitial();
+			break;
+		case "validate-commit-final":
+			cmdValidateCommitFinal();
+			break;
+		case "release-check":
+			cmdReleaseCheck();
+			break;
+		case "release-pack":
+			cmdReleasePack();
+			break;
+		case "release-dry-run":
+			await cmdReleaseDryRun();
+			break;
+		case "release-publish":
+			cmdReleasePublish();
+			break;
+		case "canary-check":
+			cmdCanaryCheck();
+			break;
+		case "canary-dry-run":
+			await cmdCanaryDryRun();
+			break;
+		case "print-no-release-hint":
+			cmdPrintNoReleaseHint();
+			break;
+		default:
+			process.stderr.write(
+				"Usage: node cli.js <verify-versions|verify-changesets|verify-release-impact|validate-commit-initial|validate-commit-final|release-check|release-pack|release-dry-run|release-publish|canary-check|canary-dry-run|print-no-release-hint>\n",
+			);
+			process.exit(1);
+	}
 }
+
+runCli().catch((error: unknown) => {
+	const message = error instanceof Error ? error.message : String(error);
+	process.stderr.write(`${message}\n`);
+	process.exit(1);
+});
