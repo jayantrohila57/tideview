@@ -15,8 +15,8 @@ Tideview is **visualization-first** and **plugin-driven**. Do not add container 
 
 ## Applications
 
-- **`tideview`** (`apps/tui`) — public npm CLI. **Ink 6 + React 19** on **Node.js >= 20.11**. Terminal styling follows the **termcn** / Ink component pattern (no Portcn dependency; no OpenTUI/Bun/FFI).
-- **`@tideview/web`** (`apps/web`) — private **Next.js 15 App Router**, shadcn/ui, Tailwind v4, Lucide.
+- **`tideview`** (`apps/cli`) — public npm CLI (`tui` + local `web`). **`@tideview/tui`** (Ink), **`@tideview/web`** (Vite), **`@tideview/server`** (Fastify) are independent interfaces composed by the CLI; **`apps/tui`** / **`apps/server`** are thin dev entrypoints only. **Node.js >= 20.11**.
+- **`@tideview/web`** (`apps/web`) — private **Vite** dashboard, Tailwind v4, TanStack Router/Query, Lucide.
 
 Shared copy: `@tideview/brand`.
 
@@ -52,6 +52,10 @@ See `docs/standards/CI-CD.md`, `docs/standards/GIT-WORKFLOW.md`, and `docs/stand
 
 Agents must **never** merge, publish, or change branch protection without explicit user approval.
 
+## Engineering foundation (frozen)
+
+Release tooling, CI/CD (`CI required`, stable matrix, canary/stable workflows), branch protection on **`main`** / **`dev`**, and **`tideview@0.0.1`** on npm are in place. **Product development** uses feature branches → **`dev`** → **`main`** with existing validation and Changesets. Do not expand CI/CD or release infrastructure unless explicitly requested.
+
 ## Boundaries enforced by tooling
 
 - Workspace `package.json` dependency direction and cycles
@@ -64,5 +68,5 @@ Agents must **never** merge, publish, or change branch protection without explic
 - Add engine integrations or privileged sockets to the web bundle.
 - Create empty `package.json` placeholders under `modules/` or `plugins/`.
 - Bump versions manually in `package.json` — use Changesets.
-- Publish or change `apps/tui` npm settings without explicit approval.
+- Publish or change `apps/cli` npm settings without explicit approval.
 - Depend on **Portcn** or any external product codebase.

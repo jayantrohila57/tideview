@@ -9,27 +9,36 @@ Tideview is a **capability-driven**, **plugin-oriented** monorepo for visualizat
 
 ## Workspace categories
 
-| Category     | Path         | Responsibility                                                                            |
-| ------------ | ------------ | ----------------------------------------------------------------------------------------- |
-| **Apps**     | `apps/*`     | Rendering, routing, composition, DI, platform-specific UI. No domain or engine logic.     |
-| **Modules**  | `modules/*`  | Product capabilities: domain logic, services, schemas, selectors, runtime-agnostic hooks. |
-| **Packages** | `packages/*` | Shared technical utilities: contracts, SDK, transport, config, TS presets.                |
-| **Plugins**  | `plugins/*`  | Docker / Podman / containerd (etc.): native APIs, discovery, normalization, streaming.    |
+| Category     | Path         | Responsibility                                                                             |
+| ------------ | ------------ | ------------------------------------------------------------------------------------------ |
+| **Apps**     | `apps/*`     | Rendering, routing, composition, DI, platform-specific UI. No domain or engine logic.      |
+| **Modules**  | `modules/*`  | Product capabilities: domain logic, services, schemas, selectors, runtime-agnostic hooks.  |
+| **Packages** | `packages/*` | Shared technical utilities: contracts, SDK, transport, config, TS presets.                 |
+| **Plugins**  | `plugins/*`  | Platform adapters (README placeholders in v0.1.0; implementations ship in later releases). |
 
 ### Current applications
 
-| Package         | Path       | Stack                                                         |
-| --------------- | ---------- | ------------------------------------------------------------- |
-| `tideview`      | `apps/tui` | Ink 6 + React 19 + Node.js; esbuild production bundle for npm |
-| `@tideview/web` | `apps/web` | Next.js 15 App Router, React 19, Tailwind v4, shadcn/ui       |
+| Package                | Path              | Stack                                                                |
+| ---------------------- | ----------------- | -------------------------------------------------------------------- |
+| `tideview`             | `apps/cli`        | Public npm CLI; esbuild bundle; composes TUI, server, and web assets |
+| `@tideview/tui-app`    | `apps/tui`        | Thin dev entry delegating to `tideview` TUI scripts                  |
+| `@tideview/web`        | `apps/web`        | Vite, React 19, Tailwind v4, TanStack Router/Query                   |
+| `@tideview/server-app` | `apps/server`     | Thin dev entry for the local API during web development              |
+| `@tideview/tui`        | `packages/tui`    | Ink 6 terminal UI (presentation only; accepts `TideviewCore`)        |
+| `@tideview/server`     | `packages/server` | Fastify loopback API + static SPA hosting                            |
 
 ## Dependency direction
 
 ```mermaid
 flowchart TB
   subgraph apps["apps/"]
-    TUI["tideview (TUI)"]
+    CLI["tideview (CLI)"]
     WEB["@tideview/web"]
+  end
+
+  subgraph uipackages["UI packages"]
+    TUI["@tideview/tui"]
+    SRV["@tideview/server"]
   end
 
   subgraph modules["modules/"]
@@ -44,12 +53,13 @@ flowchart TB
     PLG["@tideview/plugin-*"]
   end
 
-  TUI --> MOD
-  WEB --> MOD
-  TUI --> PKG
+  CLI --> TUI
+  CLI --> SRV
+  CLI --> MOD
+  CLI --> PLG
   WEB --> PKG
-  TUI --> PLG
-  WEB --> PLG
+  TUI --> PKG
+  SRV --> PKG
   MOD --> PKG
   PLG --> PKG
   PKG --> PKG
@@ -77,7 +87,11 @@ Modules access platforms only through **contracts** and **injected plugin interf
 
 | Location          | npm name                  | Visibility                               |
 | ----------------- | ------------------------- | ---------------------------------------- |
-| `apps/tui`        | `tideview`                | **Public** (npm CLI)                     |
+| `apps/cli`        | `tideview`                | **Public** (npm CLI)                     |
+| `apps/tui`        | `@tideview/tui-app`       | Private                                  |
+| `apps/server`     | `@tideview/server-app`    | Private                                  |
+| `packages/tui`    | `@tideview/tui`           | Private                                  |
+| `packages/server` | `@tideview/server`        | Private                                  |
 | `apps/web`        | `@tideview/web`           | Private                                  |
 | `modules/<name>`  | `@tideview/module-<name>` | Private                                  |
 | `packages/<name>` | `@tideview/<name>`        | Private (unless published intentionally) |
@@ -148,14 +162,20 @@ Registration and lookup flow (future): `@tideview/plugin-registry` + `@tideview/
 - **Tasks:** Turborepo (`build`, `dev`, `typecheck`, `test`, `lint`).
 - **Boundaries:** `@tideview/architecture-validator` — AST-based checks for workspace dependencies, import direction, deep imports, cycles, and web client/server boundaries (`pnpm verify:architecture`).
 
+## Current foundation (v0.1.0)
+
+- **`modules/runtime`** — composes `PluginRegistry` into `TideviewCore` (`initialize` / `dispose`).
+- **`plugins/*`** — README-only slots (`docker`, `podman`, …); prior engine plugin code lives in Git history only.
+- **Discovery** — not in the active tree; future modules/plugins reintroduce platform capabilities behind contracts.
+
 ## Planned layout
 
 ```
 tideview/
-├── apps/tui, apps/web
-├── modules/{platforms,containers,images,...}
+├── apps/cli, apps/tui, apps/web, apps/server
+├── modules/{runtime,platforms,containers,...}
 ├── packages/{contracts,plugin-sdk,...,typescript-config}
-└── plugins/{docker,podman,containerd}
+└── plugins/{docker,podman,containerd}   # README placeholders until implemented
 ```
 
-Reserved directories may contain README-only placeholders until implementation begins. Do not add empty `package.json` files for scaffolding.
+Reserved directories use README-only placeholders until implementation begins. Do not add empty `package.json` files for scaffolding.

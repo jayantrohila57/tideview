@@ -11,11 +11,11 @@ const NODE_MAJOR_PATTERN = />=\s*(\d+)\.(\d+)/u;
 
 export function verifyNodeEnginesPolicy(root: string): string[] {
 	const errors: string[] = [];
-	const tuiPath = join(root, "apps", "tui", "package.json");
-	if (!existsSync(tuiPath)) {
-		return ["apps/tui/package.json missing."];
+	const cliPath = join(root, "apps", "cli", "package.json");
+	if (!existsSync(cliPath)) {
+		return ["apps/cli/package.json missing."];
 	}
-	const pkg = JSON.parse(readFileSync(tuiPath, "utf8")) as Record<
+	const pkg = JSON.parse(readFileSync(cliPath, "utf8")) as Record<
 		string,
 		unknown
 	>;

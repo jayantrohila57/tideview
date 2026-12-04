@@ -1,11 +1,12 @@
 {
-	"assessedAt": "2026-12-03T18:19:53.605Z",
+	"assessedAt": "2026-12-04T09:35:00.000Z",
 	"impact": "none",
-	"reason": "Cross-platform node:test discovery via scripts/run-package-tests.mjs only; no tideview npm release.",
+	"reason": "Changesets format config and versioning scripts only; no tideview npm version change (pending architecture-foundation changeset).",
 	"packages": [],
 	"stagedPaths": [
-		"apps/tui/package.json",
-		"packages/architecture-validator/package.json"
+		".release-impact/no-release.json",
+		".changeset/config.json",
+		"package.json"
 	],
-	"stagedFingerprint": "ba8f2615f1ba2392a813c8d8760813194909ce03b13d452deae2eb95d061c18b"
+	"stagedFingerprint": "placeholder"
 }

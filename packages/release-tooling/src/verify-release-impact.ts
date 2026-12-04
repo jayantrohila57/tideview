@@ -130,7 +130,7 @@ export function verifyReleaseImpact(root: string): string[] {
 	const noReleaseUpdated = staged.includes(NO_RELEASE_ASSESSMENT_PATH);
 
 	const requiresPublicChangeset =
-		transitive || impactPaths.some((p) => p.startsWith("apps/tui/"));
+		transitive || impactPaths.some((p) => p.startsWith("apps/cli/"));
 
 	if (
 		requiresPublicChangeset &&

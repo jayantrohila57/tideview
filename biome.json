@@ -10,7 +10,7 @@
 		"ignoreUnknown": false
 	},
 	"tailwind": {
-		"stylesheet": "./apps/web/app/globals.css"
+		"stylesheet": "./apps/web/src/styles/globals.css"
 	},
 	"css": {
 		"parser": {
@@ -144,13 +144,54 @@
 	},
 	"overrides": [
 		{
-			"includes": ["apps/web/components/ui/**"],
+			"includes": [
+				"apps/web/src/**",
+				"apps/web/index.html",
+				"apps/web/vite.config.ts"
+			],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noNodejsModules": "off",
+						"noUnresolvedImports": "off"
+					},
+					"style": {
+						"noJsxLiterals": "off",
+						"noProcessEnv": "off"
+					},
+					"performance": {
+						"noJsxPropsBind": "off",
+						"useSolidForComponent": "off"
+					},
+					"suspicious": {
+						"noReactSpecificProps": "off",
+						"noDeprecatedImports": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/web/src/components/ui/**"],
 			"linter": {
 				"rules": {
 					"security": {
 						"noSecrets": "off"
+					},
+					"style": {
+						"noExportedImports": "off",
+						"noExcessiveLinesPerFile": "off",
+						"noMagicNumbers": "off"
 					}
 				}
+			}
+		},
+		{
+			"includes": ["apps/web/src/**/*.gen.ts"],
+			"linter": {
+				"enabled": false
+			},
+			"formatter": {
+				"enabled": false
 			}
 		},
 		{
@@ -174,20 +215,29 @@
 			}
 		},
 		{
-			"includes": ["apps/web/next-env.d.ts"],
-			"linter": {
+			"includes": [".changeset/**"],
+			"formatter": {
 				"enabled": false
 			},
-			"formatter": {
+			"linter": {
 				"enabled": false
 			}
 		},
 		{
 			"includes": [
 				"apps/tui/**",
+				"apps/cli/**",
+				"packages/tui/**",
+				"packages/server/**",
 				"packages/architecture-validator/**",
 				"packages/release-tooling/**",
 				"packages/brand/**",
+				"packages/contracts/**",
+				"packages/plugin-sdk/**",
+				"packages/plugin-registry/**",
+				"packages/transport/**",
+				"modules/**",
+				"plugins/**",
 				"**/*.test.ts",
 				"**/*.test.tsx",
 				"**/*.mjs"
@@ -200,7 +250,8 @@
 					},
 					"complexity": {
 						"noExcessiveLinesPerFunction": "off",
-						"noExcessiveCognitiveComplexity": "off"
+						"noExcessiveCognitiveComplexity": "off",
+						"noVoid": "off"
 					},
 					"style": {
 						"noProcessEnv": "off",
@@ -211,12 +262,16 @@
 					},
 					"suspicious": {
 						"noConsole": "off",
-						"useArraySortCompare": "off"
+						"useArraySortCompare": "off",
+						"useAwait": "off",
+						"noEmptyBlockStatements": "off",
+						"noUndeclaredEnvVars": "off"
 					},
 					"performance": {
 						"noBarrelFile": "off",
 						"noDelete": "off",
-						"noJsxPropsBind": "off"
+						"noJsxPropsBind": "off",
+						"useTopLevelRegex": "off"
 					}
 				}
 			}

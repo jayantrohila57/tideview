@@ -15,7 +15,7 @@ Tideview enforces production-grade quality from the root of the monorepo. **Biom
 - **Formatting:** tabs, double quotes, semicolons always, trailing commas where valid, organize imports with grouped `:NODE:`, `:PACKAGE:`, `@/**`, other `:ALIAS:`, `:PATH:`.
 - **Path alias `@/`:** configured per app in `tsconfig.json` (`@/*` → `./*`); architecture validation resolves aliases via TypeScript when checking workspace boundaries.
 
-CI runs **`biome ci`** (format + lint + assist, no writes) via `pnpm check`. Warnings and errors both fail the gate.
+CI runs **`biome ci`** (format + lint + assist, no writes) via `pnpm check` with `--diagnostic-level=warn` so **info**-severity hints (e.g. style nits on vendored UI) do not flood the log; **warnings and errors** still fail the gate.
 
 ## Intentional rule exceptions
 
@@ -31,9 +31,10 @@ Exceptions are narrow and documented here — not silenced with blanket `biome-i
 | `useNamingConvention` / `useFilenamingConvention`                                                                 | off                                            | shadcn/ui and Next conventions use kebab-case paths and mixed export styles.                 |
 | Framework-only correctness rules (`noSolidDestructuredProps`, `noReactNativeRawText`, `useQwikValidLexicalScope`) | off                                            | Not applicable to React/Ink/Next.js in this repo.                                            |
 | `useImportExtensions`                                                                                             | off                                            | Compiled packages use `.js` in relative imports per `NodeNext`; Next/tui use bundler or tsx. |
-| `noNodejsModules` / `noProcessGlobal`                                                                             | off in server paths override                   | Node builtins are required in `apps/tui`, `packages/*`, tests, and `.mjs` build scripts.     |
+| `noNodejsModules` / `noProcessGlobal`                                                                             | off in server paths override                   | Node builtins are required in `apps/cli`, `packages/*`, tests, and `.mjs` build scripts.     |
 | `noBarrelFile`                                                                                                    | off for `packages/brand/src/index.ts`          | Small public API surface for brand constants.                                                |
-| `noSecrets`                                                                                                       | off for `apps/web/components/ui/**`            | Generated shadcn strings trigger entropy false positives.                                    |
+| `noExportedImports` / `noExcessiveLinesPerFile` / `noMagicNumbers`                                                | off for `apps/web/src/components/ui/**`        | Vendored shadcn/ui primitives; re-export and sizing patterns are intentional.                |
+| `noSecrets`                                                                                                       | off for `apps/web/src/components/ui/**`        | Generated shadcn strings trigger entropy false positives.                                    |
 | `next-env.d.ts`                                                                                                   | linter + formatter off                         | Next.js generated types.                                                                     |
 | Test files                                                                                                        | `noConsole`, `noExcessiveLinesPerFunction` off | Tests assert CLI output and temp fixtures.                                                   |
 
