@@ -4,7 +4,7 @@ Progress uses **IST** (`Asia/Kolkata`).
 
 | Updated (IST)    | Implementation | Verified acceptance |
 | ---------------- | -------------- | ------------------- |
-| 2026-12-04 12:45 | **Complete**   | **Pending review**  |
+| 2026-12-04 13:45 | **Complete**   | **Accepted**        |
 
 **Implementation complete** means the architecture-only tree, docs, changeset, and automated gates below. **Verified acceptance** is maintainer review before commit, merge, version bump to **0.1.0**, or publish.
 
@@ -39,12 +39,14 @@ pnpm dev:web      # terminal B — or pnpm dev
 
 Expect welcome copy only; **no** automatic engine probing or mock platform data.
 
-## Verified acceptance (pending)
+## Verified acceptance
 
-- [ ] Maintainer review of refactor diff (no commit/publish until approved)
-- [ ] Manual TUI welcome
-- [ ] Manual Web welcome (http://localhost:5173 in dev)
-- [ ] Sign-off for merge to `dev` and eventual **0.1.0** release
+Accepted **2026-12-04 13:45 IST** (maintainer sign-off for architecture-only foundation).
+
+- [x] Maintainer review of refactor diff
+- [x] Manual TUI welcome (`pnpm dev:tui`)
+- [x] Manual Web welcome (dev — `pnpm dev` / http://localhost:5173)
+- [x] Sign-off for merge to `dev` and eventual **0.1.0** release (stable publish not executed yet)
 
 ## Not in scope
 
