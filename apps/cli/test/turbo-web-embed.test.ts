@@ -1,65 +1,59 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test as it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(packageRoot, "..", "..");
-const markerPublic = join(
-	repoRoot,
-	"apps",
-	"web",
-	"public",
-	"__tideview-embed-regression.txt",
-);
-const markerBundled = join(
-	packageRoot,
-	"dist",
-	"web",
-	"__tideview-embed-regression.txt",
-);
+const webIndex = join(repoRoot, "apps", "web", "index.html");
 const bundledIndex = join(packageRoot, "dist", "web", "index.html");
 
-it("invalidates tideview build output when web public assets change", {
+const EMBED_MARKER = /<!-- tideview-embed-regression:[^>]+ -->/u;
+
+function turboBuildTideview(): void {
+	const result = spawnSync(
+		"pnpm",
+		["exec", "turbo", "run", "build", "--filter=tideview"],
+		{ cwd: repoRoot, stdio: "pipe", encoding: "utf8" },
+	);
+	if (result.status !== 0) {
+		throw new Error(`turbo build failed:\n${result.stderr}\n${result.stdout}`);
+	}
+}
+
+function withEmbedMarker(value: string, source: string): string {
+	const marker = `<!-- tideview-embed-regression:${value} -->`;
+	if (EMBED_MARKER.test(source)) {
+		return source.replace(EMBED_MARKER, marker);
+	}
+	return source.replace("</head>", `\t\t${marker}\n\t</head>`);
+}
+
+it("refreshes embedded web when tracked web sources change (Turbo graph)", {
 	timeout: 300_000,
 }, () => {
-	const hadMarker = existsSync(markerPublic);
-	const priorContents = hadMarker ? readFileSync(markerPublic, "utf8") : null;
+	const originalIndex = readFileSync(webIndex, "utf8");
 	try {
-		writeFileSync(markerPublic, "embed-v1\n", "utf8");
-		const buildV1 = spawnSync(
-			"pnpm",
-			["exec", "turbo", "run", "build", "--filter=tideview"],
-			{ cwd: repoRoot, stdio: "pipe", encoding: "utf8" },
+		writeFileSync(webIndex, withEmbedMarker("embed-v1", originalIndex), "utf8");
+		turboBuildTideview();
+		assert.match(
+			readFileSync(bundledIndex, "utf8"),
+			/<!-- tideview-embed-regression:embed-v1 -->/u,
 		);
-		assert.equal(
-			buildV1.status,
-			0,
-			`turbo build failed:\n${buildV1.stderr}\n${buildV1.stdout}`,
-		);
-		assert.ok(existsSync(markerBundled));
-		assert.equal(readFileSync(markerBundled, "utf8").trim(), "embed-v1");
 
-		writeFileSync(markerPublic, "embed-v2\n", "utf8");
-		const buildV2 = spawnSync(
-			"pnpm",
-			["exec", "turbo", "run", "build", "--filter=tideview"],
-			{ cwd: repoRoot, stdio: "pipe", encoding: "utf8" },
+		writeFileSync(webIndex, withEmbedMarker("embed-v2", originalIndex), "utf8");
+		turboBuildTideview();
+		assert.match(
+			readFileSync(bundledIndex, "utf8"),
+			/<!-- tideview-embed-regression:embed-v2 -->/u,
 		);
-		assert.equal(
-			buildV2.status,
-			0,
-			`turbo build failed:\n${buildV2.stderr}\n${buildV2.stdout}`,
+		assert.doesNotMatch(
+			readFileSync(bundledIndex, "utf8"),
+			/<!-- tideview-embed-regression:embed-v1 -->/u,
 		);
-		assert.equal(readFileSync(markerBundled, "utf8").trim(), "embed-v2");
-		assert.match(readFileSync(bundledIndex, "utf8"), /<!doctype html>/iu);
 	} finally {
-		if (priorContents !== null) {
-			writeFileSync(markerPublic, priorContents, "utf8");
-		} else if (existsSync(markerPublic)) {
-			unlinkSync(markerPublic);
-		}
+		writeFileSync(webIndex, originalIndex, "utf8");
 	}
 });
