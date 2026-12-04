@@ -80,7 +80,6 @@ jobs:
         env:
           TIDEVIEW_RELEASE_PUBLISH: "1"
           TIDEVIEW_RELEASE_DIST_TAG: canary
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: pnpm release:publish
 
       - name: Skip publish (dry run)
