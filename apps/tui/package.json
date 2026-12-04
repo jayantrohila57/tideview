@@ -48,11 +48,16 @@
 		"prepublishOnly": "pnpm run build"
 	},
 	"dependencies": {
+		"@tideview/brand": "workspace:*",
+		"@tideview/contracts": "workspace:*",
+		"@tideview/module-platform-discovery": "workspace:*",
+		"@tideview/plugin-docker": "workspace:*",
+		"@tideview/plugin-podman": "workspace:*",
+		"@tideview/plugin-registry": "workspace:*",
 		"ink": "^6.8.0",
 		"react": "^19.2.0"
 	},
 	"devDependencies": {
-		"@tideview/brand": "workspace:*",
 		"@tideview/typescript-config": "workspace:*",
 		"@types/node": "^22.10.0",
 		"@types/react": "^19.2.0",

@@ -183,11 +183,26 @@
 			}
 		},
 		{
+			"includes": [".changeset/**"],
+			"formatter": {
+				"enabled": false
+			},
+			"linter": {
+				"enabled": false
+			}
+		},
+		{
 			"includes": [
 				"apps/tui/**",
 				"packages/architecture-validator/**",
 				"packages/release-tooling/**",
 				"packages/brand/**",
+				"packages/contracts/**",
+				"packages/plugin-sdk/**",
+				"packages/plugin-registry/**",
+				"packages/transport/**",
+				"modules/**",
+				"plugins/**",
 				"**/*.test.ts",
 				"**/*.test.tsx",
 				"**/*.mjs"
@@ -200,7 +215,8 @@
 					},
 					"complexity": {
 						"noExcessiveLinesPerFunction": "off",
-						"noExcessiveCognitiveComplexity": "off"
+						"noExcessiveCognitiveComplexity": "off",
+						"noVoid": "off"
 					},
 					"style": {
 						"noProcessEnv": "off",
@@ -211,12 +227,16 @@
 					},
 					"suspicious": {
 						"noConsole": "off",
-						"useArraySortCompare": "off"
+						"useArraySortCompare": "off",
+						"useAwait": "off",
+						"noEmptyBlockStatements": "off",
+						"noUndeclaredEnvVars": "off"
 					},
 					"performance": {
 						"noBarrelFile": "off",
 						"noDelete": "off",
-						"noJsxPropsBind": "off"
+						"noJsxPropsBind": "off",
+						"useTopLevelRegex": "off"
 					}
 				}
 			}

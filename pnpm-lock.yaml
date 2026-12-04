@@ -38,6 +38,24 @@ importers:
 
   apps/tui:
     dependencies:
+      '@tideview/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
+      '@tideview/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@tideview/module-platform-discovery':
+        specifier: workspace:*
+        version: link:../../modules/platform-discovery
+      '@tideview/plugin-docker':
+        specifier: workspace:*
+        version: link:../../plugins/docker
+      '@tideview/plugin-podman':
+        specifier: workspace:*
+        version: link:../../plugins/podman
+      '@tideview/plugin-registry':
+        specifier: workspace:*
+        version: link:../../packages/plugin-registry
       ink:
         specifier: ^6.8.0
         version: 6.8.0(@types/react@19.3.3)(react@19.3.1)
@@ -45,9 +63,6 @@ importers:
         specifier: ^19.2.0
         version: 19.3.1
     devDependencies:
-      '@tideview/brand':
-        specifier: workspace:*
-        version: link:../../packages/brand
       '@tideview/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -131,6 +146,28 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  modules/platform-discovery:
+    dependencies:
+      '@tideview/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@tideview/plugin-registry':
+        specifier: workspace:*
+        version: link:../../packages/plugin-registry
+      '@tideview/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+    devDependencies:
+      '@tideview/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/architecture-validator:
     dependencies:
       typescript:
@@ -152,6 +189,53 @@ importers:
       '@tideview/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  packages/contracts:
+    devDependencies:
+      '@tideview/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  packages/plugin-registry:
+    dependencies:
+      '@tideview/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@tideview/plugin-sdk':
+        specifier: workspace:*
+        version: link:../plugin-sdk
+    devDependencies:
+      '@tideview/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  packages/plugin-sdk:
+    dependencies:
+      '@tideview/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+    devDependencies:
+      '@tideview/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -178,7 +262,76 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  packages/transport:
+    dependencies:
+      '@tideview/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+    devDependencies:
+      '@tideview/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/typescript-config: {}
+
+  plugins/docker:
+    dependencies:
+      '@tideview/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@tideview/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      '@tideview/transport':
+        specifier: workspace:*
+        version: link:../../packages/transport
+    devDependencies:
+      '@tideview/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  plugins/podman:
+    dependencies:
+      '@tideview/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@tideview/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      '@tideview/transport':
+        specifier: workspace:*
+        version: link:../../packages/transport
+    devDependencies:
+      '@tideview/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
 packages:
 
