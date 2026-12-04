@@ -56,8 +56,8 @@ node apps/cli/dist/main.js web --no-open --port 4177   # API + bundled SPA
 
 ## Verified acceptance (pending)
 
-- [ ] Single PR **#6** (or successor) **base `dev`** — superseded stacked PR #5 closed only after diff review
-- [ ] **CI required** + **Release verification** + **quality** pass on GitHub Actions (no `--no-verify`, no weakened checks)
+- [x] Single PR **#6** **base `dev`** — PR #5 closed; Phase 01 commit included on same branch
+- [x] **CI required** + **Release verification** + **quality** pass on GitHub Actions (PR #6 → `dev`, 2026-12-04)
 - [ ] Manual TUI test (commands in README section below)
 - [ ] Manual Web test (commands below)
 - [ ] Maintainer sign-off

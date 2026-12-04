@@ -24,7 +24,7 @@ Progress tracking uses **IST** (`Asia/Kolkata`).
 
 ## Verified acceptance (pending)
 
-- [ ] Consolidated PR targeting `dev` — **CI required** and **Release verification** pass without bypasses
+- [x] Consolidated PR [#6](https://github.com/jayantrohila57/tideview/pull/6) targeting `dev` — **CI required** and **Release verification** pass (2026-12-04)
 - [ ] Manual: TUI platform discovery with Docker and/or Podman on host
 - [ ] Manual: Web dashboard shows same discovery data (see Phase 02 checklist for commands)
 - [ ] Maintainer sign-off before merge to `dev`, publish, or Phase 03
