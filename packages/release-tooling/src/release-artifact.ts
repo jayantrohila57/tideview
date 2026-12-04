@@ -253,6 +253,60 @@ function normalizePtyText(text: string): string {
 	return stripAnsi(text).replace(/\r?\n/gu, "");
 }
 
+/** GitHub Actions often yields empty `script(1)` transcripts; Python PTY is reliable on Linux CI. */
+const LINUX_PTY_STARTUP_PY = `
+import os, pty, select, signal, sys, time
+
+bin = os.environ["TIDEVIEW_PTY_BIN"]
+wait_s = float(os.environ["TIDEVIEW_PTY_WAIT_S"])
+
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvpe(bin, [os.path.basename(bin)], os.environ)
+else:
+    time.sleep(wait_s)
+    try:
+        os.kill(pid, signal.SIGINT)
+    except ProcessLookupError:
+        pass
+    chunks = []
+    deadline = time.time() + 3
+    while time.time() < deadline:
+        ready, _, _ = select.select([fd], [], [], 0.25)
+        if not ready:
+            continue
+        try:
+            part = os.read(fd, 8192)
+        except OSError:
+            break
+        if not part:
+            break
+        chunks.append(part)
+    try:
+        os.waitpid(pid, 0)
+    except ChildProcessError:
+        pass
+    sys.stdout.buffer.write(b"".join(chunks))
+`;
+
+function runPythonPtyStartup(
+	bin: string,
+	env: NodeJS.ProcessEnv,
+	waitSeconds: number,
+): string {
+	const result = spawnSync("python3", ["-c", LINUX_PTY_STARTUP_PY], {
+		encoding: "utf8",
+		env: {
+			...env,
+			TERM: "xterm-color",
+			TIDEVIEW_PTY_BIN: bin,
+			TIDEVIEW_PTY_WAIT_S: String(waitSeconds),
+		},
+		timeout: (waitSeconds + 8) * 1000,
+	});
+	return `${result.stdout}\n${result.stderr}`;
+}
+
 function runScriptSession(
 	command: string,
 	env: NodeJS.ProcessEnv,
@@ -284,12 +338,15 @@ function runScriptPtySmoke(
 ): PtySmokeResult {
 	const quoted = shellQuoteSingle(tideviewBin);
 	// tideview must be script's main process (not stdin from a pipe) so Ink gets a PTY.
-	const startup = runScriptSession(
+	let startupCombined = runScriptSession(
 		`timeout -s INT 7 ${quoted} || test $? -eq 124 -o $? -eq 130`,
 		env,
 		12_000,
-	);
-	const normalized = normalizePtyText(startup.combined);
+	).combined;
+	if (!normalizePtyText(startupCombined).trim()) {
+		startupCombined = runPythonPtyStartup(tideviewBin, env, 5);
+	}
+	const normalized = normalizePtyText(startupCombined);
 	const compact = normalized.replace(/\s/gu, "");
 	const taglineOk =
 		compact.includes("Seewhatyou'rerunning") ||
