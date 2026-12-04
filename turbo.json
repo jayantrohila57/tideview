@@ -30,6 +30,9 @@
 		"test": {
 			"dependsOn": ["^build"]
 		},
+		"@tideview/tui-app#test": {
+			"dependsOn": ["tideview#test"]
+		},
 		"clean": {
 			"cache": false
 		},
