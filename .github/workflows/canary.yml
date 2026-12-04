@@ -44,6 +44,11 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
+      - name: Pin npm for OIDC trusted publishing
+        run: |
+          npm install -g npm@11.20.0
+          npm --version
+
       - run: pnpm install --frozen-lockfile
 
       - name: Policy checks
