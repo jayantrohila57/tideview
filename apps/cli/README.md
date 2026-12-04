@@ -1,31 +1,23 @@
 # tideview
 
-Visualization-first container management for the terminal.
-
-**Tideview** helps you see what you're running across container platforms through a plugin-driven architecture. This release ships the terminal UI foundation only.
+Visualization-first container infrastructure for the terminal and local web dashboard.
 
 ## Requirements
 
 - **Node.js** >= 20.11.0
 
-The CLI is built with **Ink 6**, **React 19**, and shared copy from `@tideview/brand` (inlined into the published bundle). No Bun, OpenTUI, or native FFI.
-
-## Install
-
-```bash
-npm install -g tideview
-npx tideview --help
-```
+Ink 6, React 19, Fastify loopback server, and embedded Vite web assets from `@tideview/brand`.
 
 ## Usage
 
 ```bash
-tideview              # launch the welcome screen
+tideview              # welcome TUI
+tideview web          # local dashboard + API on loopback
 tideview --version
 tideview --help
 ```
 
-Press **q** or **Esc** to exit the UI. **Ctrl+C** also exits and restores the terminal.
+Press **q** or **Esc** to exit the TUI.
 
 ## Development
 
@@ -33,8 +25,8 @@ From the monorepo root:
 
 ```bash
 pnpm install
-pnpm --filter tideview dev
+pnpm --filter tideview dev:tui
 pnpm --filter tideview build
 ```
 
-Production build: `node scripts/build.mjs` (esbuild → `dist/main.js`).
+v0.1.0 architecture foundation: welcome surfaces only; register platform plugins in `apps/cli` bootstrap when integrations return.

@@ -2,7 +2,6 @@
 
 import { Link } from "@tanstack/react-router";
 import { PRODUCT_NAME, TAGLINE } from "@tideview/brand";
-import type { PlatformDiscoveryEntry } from "@tideview/contracts";
 import {
 	ChevronRight,
 	Container,
@@ -14,7 +13,6 @@ import type { ReactNode } from "react";
 import { useId, useState } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Badge } from "@/components/ui/badge";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -23,13 +21,6 @@ import {
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import {
-	Select,
-	SelectItem,
-	SelectPopup,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
 	Tooltip,
@@ -41,48 +32,11 @@ import { cn } from "@/lib/utils";
 
 export interface AppShellProps {
 	readonly children: ReactNode;
-	readonly platforms: readonly PlatformDiscoveryEntry[];
-	readonly selectedPlatformId: string | null;
-	readonly onPlatformSelect: (platformId: string) => void;
 }
 
-function connectionVariant(
-	state: string | undefined,
-): "success" | "warning" | "error" | "outline" {
-	switch (state) {
-		case "connected":
-			return "success";
-		case "unavailable":
-			return "error";
-		case "degraded":
-			return "warning";
-		default:
-			return "outline";
-	}
-}
-
-function connectionHint(entry: PlatformDiscoveryEntry | undefined): string {
-	if (!entry) {
-		return "No platform selected.";
-	}
-	const msg = entry.errors[0]?.message ?? entry.diagnostics[0];
-	if (msg) {
-		return msg;
-	}
-	return `Connection state: ${entry.connectionState}. Read-only engine probes only.`;
-}
-
-export function AppShell({
-	children,
-	platforms,
-	selectedPlatformId,
-	onPlatformSelect,
-}: AppShellProps) {
+export function AppShell({ children }: AppShellProps) {
 	const navId = useId();
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-
-	const selected =
-		platforms.find((p) => p.platformId === selectedPlatformId) ?? platforms[0];
 
 	return (
 		<TooltipProvider delay={400}>
@@ -154,7 +108,7 @@ export function AppShell({
 							}}
 						>
 							<LayoutDashboard className="size-4 shrink-0" aria-hidden={true} />
-							{sidebarCollapsed ? null : <span>Platforms</span>}
+							{sidebarCollapsed ? null : <span>Welcome</span>}
 						</Link>
 					</nav>
 				</aside>
@@ -163,61 +117,17 @@ export function AppShell({
 						<Breadcrumb className="min-w-0 flex-1">
 							<BreadcrumbList>
 								<BreadcrumbItem>
-									<span className="text-muted-foreground">Infrastructure</span>
+									<span className="text-muted-foreground">Tideview</span>
 								</BreadcrumbItem>
 								<BreadcrumbSeparator>
 									<ChevronRight className="size-3.5" aria-hidden={true} />
 								</BreadcrumbSeparator>
 								<BreadcrumbItem>
-									<BreadcrumbPage>Platforms</BreadcrumbPage>
+									<BreadcrumbPage>Welcome</BreadcrumbPage>
 								</BreadcrumbItem>
 							</BreadcrumbList>
 						</Breadcrumb>
 						<div className="flex flex-wrap items-center gap-2">
-							{platforms.length > 0 ? (
-								<Select
-									value={selected?.platformId ?? ""}
-									onValueChange={(value) => {
-										if (value) {
-											onPlatformSelect(value);
-										}
-									}}
-								>
-									<SelectTrigger
-										size="sm"
-										className="h-8 w-[11rem] max-w-[40vw]"
-									>
-										<SelectValue placeholder="Platform" />
-									</SelectTrigger>
-									<SelectPopup>
-										{platforms.map((platform) => (
-											<SelectItem
-												key={platform.platformId}
-												value={platform.platformId}
-											>
-												{platform.displayName}
-											</SelectItem>
-										))}
-									</SelectPopup>
-								</Select>
-							) : null}
-							{selected ? (
-								<Tooltip>
-									<TooltipTrigger
-										render={
-											<Badge
-												variant={connectionVariant(selected.connectionState)}
-												className="cursor-default"
-											/>
-										}
-									>
-										{selected.connectionState}
-									</TooltipTrigger>
-									<TooltipPopup className="max-w-xs text-xs">
-										{connectionHint(selected)}
-									</TooltipPopup>
-								</Tooltip>
-							) : null}
 							<Separator orientation="vertical" className="mx-1 h-6" />
 							<ThemeToggle />
 						</div>

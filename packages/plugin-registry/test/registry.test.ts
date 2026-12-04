@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-import type {
-	PlatformDiscoveryEntry,
-	PlatformEndpointCandidate,
-} from "@tideview/contracts";
 import { EMPTY_PLATFORM_CAPABILITIES } from "@tideview/contracts";
 import type { PlatformPlugin } from "@tideview/plugin-sdk";
 import { PLUGIN_SDK_VERSION } from "@tideview/plugin-sdk";
@@ -19,27 +15,10 @@ function stubPlugin(id: string): PlatformPlugin {
 			pluginVersion: "0.0.0",
 			sdkVersion: PLUGIN_SDK_VERSION,
 		},
-		async discoverEndpointCandidates(): Promise<
-			readonly PlatformEndpointCandidate[]
-		> {
-			return [];
-		},
-		async probeEndpoint(): Promise<PlatformDiscoveryEntry> {
-			return {
-				platformId: id,
-				displayName: id,
-				connectionState: "unavailable",
-				endpoints: [],
-				activeEndpoint: null,
-				engine: null,
-				capabilities: EMPTY_PLATFORM_CAPABILITIES,
-				errors: [],
-				diagnostics: [],
-			};
-		},
+		initialize: async () => {},
 		resolveCapabilities: () => EMPTY_PLATFORM_CAPABILITIES,
 		async healthCheck() {
-			return { healthy: false, errors: [] };
+			return { healthy: true, errors: [] };
 		},
 		async dispose() {},
 	};
@@ -47,19 +26,36 @@ function stubPlugin(id: string): PlatformPlugin {
 
 it("register rejects duplicate platform ids", () => {
 	const registry = new PluginRegistry();
-	registry.register(stubPlugin("docker"));
+	registry.register(stubPlugin("fixture-a"));
 	assert.throws(
-		() => registry.register(stubPlugin("docker")),
+		() => registry.register(stubPlugin("fixture-a")),
 		DuplicatePluginError,
 	);
 });
 
 it("list returns registered plugins in insertion order", () => {
 	const registry = new PluginRegistry();
-	registry.register(stubPlugin("docker"));
-	registry.register(stubPlugin("podman"));
+	registry.register(stubPlugin("fixture-a"));
+	registry.register(stubPlugin("fixture-b"));
 	assert.deepEqual(
 		registry.list().map((p) => p.descriptor.id),
-		["docker", "podman"],
+		["fixture-a", "fixture-b"],
 	);
+});
+
+it("initializeAll runs once and disposeAll clears plugins", async () => {
+	const registry = new PluginRegistry();
+	let initCount = 0;
+	const plugin: PlatformPlugin = {
+		...stubPlugin("fixture-init"),
+		initialize: async () => {
+			initCount += 1;
+		},
+	};
+	registry.register(plugin);
+	await registry.initializeAll();
+	await registry.initializeAll();
+	assert.equal(initCount, 1);
+	await registry.disposeAll();
+	assert.equal(registry.list().length, 0);
 });

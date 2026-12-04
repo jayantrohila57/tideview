@@ -17,11 +17,16 @@ try {
 	}
 
 	const core = createDefaultTideviewCore();
+	await core.initialize();
 
 	if (command.kind === "tui") {
 		const { runTui } = await import("@tideview/tui");
-		const code = await runTui(core);
-		process.exit(code);
+		try {
+			const code = await runTui(core);
+			process.exit(code);
+		} finally {
+			await core.dispose();
+		}
 	}
 
 	if (command.kind === "web") {

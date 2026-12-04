@@ -149,23 +149,26 @@ export async function runTarballWebSmoke(
 			throw new Error("Session token missing.");
 		}
 
-		const unauthorized = await httpText(`${base}/api/platforms`);
+		const unauthorized = await httpText(`${base}/api/app/status`);
 		if (unauthorized.status !== 401) {
 			throw new Error(`Expected 401 without auth, got ${unauthorized.status}.`);
 		}
 
-		const platforms = await httpText(`${base}/api/platforms`, {
+		const status = await httpText(`${base}/api/app/status`, {
 			headers: { Authorization: `Bearer ${session.token}` },
 		});
-		if (platforms.status !== 200) {
-			throw new Error(`GET /api/platforms failed: ${platforms.status}`);
+		if (status.status !== 200) {
+			throw new Error(`GET /api/app/status failed: ${status.status}`);
 		}
-		JSON.parse(platforms.body);
+		const parsed = JSON.parse(status.body) as { ready?: boolean };
+		if (parsed.ready !== true) {
+			throw new Error("GET /api/app/status did not report ready.");
+		}
 
 		const forbiddenHost = await rawHttpGet(
 			"127.0.0.1",
 			port,
-			"/api/platforms",
+			"/api/app/status",
 			{
 				Authorization: `Bearer ${session.token}`,
 				Host: "evil.example.com",
@@ -180,7 +183,7 @@ export async function runTarballWebSmoke(
 		const forbiddenOrigin = await rawHttpGet(
 			"127.0.0.1",
 			port,
-			"/api/platforms",
+			"/api/app/status",
 			{
 				Authorization: `Bearer ${session.token}`,
 				Host: `127.0.0.1:${port}`,

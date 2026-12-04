@@ -1,4 +1,4 @@
-export type DiscoveryErrorCode =
+export type PlatformErrorCode =
 	| "endpoint_not_found"
 	| "connection_refused"
 	| "permission_denied"
@@ -8,18 +8,18 @@ export type DiscoveryErrorCode =
 	| "engine_unreachable"
 	| "internal";
 
-export interface DiscoveryError {
-	readonly code: DiscoveryErrorCode;
+export interface PlatformError {
+	readonly code: PlatformErrorCode;
 	readonly message: string;
 	readonly detail?: string;
 	readonly retryable: boolean;
 }
 
-export function discoveryError(
-	code: DiscoveryErrorCode,
+export function platformError(
+	code: PlatformErrorCode,
 	message: string,
 	options?: { detail?: string; retryable?: boolean },
-): DiscoveryError {
+): PlatformError {
 	return {
 		code,
 		message,

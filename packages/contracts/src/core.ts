@@ -1,8 +1,7 @@
-import type { PlatformDiscoveryReport } from "./discovery.js";
-
-/** UI-independent application facade for platform discovery. */
+/** UI-independent application facade composed from modules and plugins. */
 export interface TideviewCore {
-	discoverPlatforms: () => Promise<PlatformDiscoveryReport>;
-	selectDefaultPlatformIndex: (report: PlatformDiscoveryReport) => number;
+	/** Number of platform plugins registered in the runtime composition root. */
+	readonly pluginCount: number;
+	initialize: () => Promise<void>;
 	dispose: () => Promise<void>;
 }

@@ -1,7 +1,7 @@
 import { request as httpRequest } from "node:http";
 
-import type { DiscoveryError } from "@tideview/contracts";
-import { discoveryError } from "@tideview/contracts";
+import type { PlatformError } from "@tideview/contracts";
+import { platformError } from "@tideview/contracts";
 
 export interface UnixHttpRequestOptions {
 	readonly socketPath: string;
@@ -18,9 +18,9 @@ export interface UnixHttpResponse {
 }
 
 export class UnixHttpError extends Error {
-	readonly errors: readonly DiscoveryError[];
+	readonly errors: readonly PlatformError[];
 
-	constructor(errors: readonly DiscoveryError[]) {
+	constructor(errors: readonly PlatformError[]) {
 		super(errors.map((e) => e.message).join("; "));
 		this.name = "UnixHttpError";
 		this.errors = errors;
@@ -72,7 +72,7 @@ export function unixHttpRequest(
 			req.destroy();
 			reject(
 				new UnixHttpError([
-					discoveryError("timeout", `Request timed out after ${timeoutMs}ms`, {
+					platformError("timeout", `Request timed out after ${timeoutMs}ms`, {
 						detail: `${method} ${path} via ${socketPath}`,
 						retryable: true,
 					}),
@@ -89,28 +89,28 @@ export function unixHttpRequest(
 	});
 }
 
-function mapNodeError(error: NodeJS.ErrnoException): DiscoveryError {
+function mapNodeError(error: NodeJS.ErrnoException): PlatformError {
 	if (error.code === "EACCES" || error.code === "EPERM") {
-		return discoveryError(
+		return platformError(
 			"permission_denied",
 			"Permission denied connecting to engine socket",
 			{ detail: error.message, retryable: false },
 		);
 	}
 	if (error.code === "ENOENT") {
-		return discoveryError("endpoint_not_found", "Engine socket not found", {
+		return platformError("endpoint_not_found", "Engine socket not found", {
 			detail: error.message,
 			retryable: false,
 		});
 	}
 	if (error.code === "ECONNREFUSED") {
-		return discoveryError(
+		return platformError(
 			"connection_refused",
 			"Engine refused the connection",
 			{ detail: error.message, retryable: true },
 		);
 	}
-	return discoveryError("engine_unreachable", "Failed to reach engine socket", {
+	return platformError("engine_unreachable", "Failed to reach engine socket", {
 		detail: error.message,
 		retryable: true,
 	});

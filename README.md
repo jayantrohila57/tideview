@@ -2,21 +2,21 @@
 
 **See what you're running.**
 
-Tideview is an open-source, **visualization-first** container management platform with a **plugin-driven architecture**. Docker, Podman, containerd, and future runtimes ship as independent plugins; clarity and visibility are the product focus.
+Tideview is an open-source, **visualization-first** container management platform with a **plugin-driven architecture**. Platform runtimes (Docker, Podman, containerd, and others) integrate as plugins; clarity and visibility are the product focus.
 
 ## Status
 
-Early development. Applications show welcome surfaces only — no container integrations yet.
+**v0.1.0 architecture foundation** (in progress on `feat/phase-02-cli-web-core`). The active tree ships unified CLI distribution, generic contracts, plugin SDK/registry lifecycle, runtime module composition, loopback API scaffolding, and minimal Ink / Vite welcome surfaces. **No engine probing, Docker/Podman plugins, or platform discovery UI** in this release line — prior discovery work remains in Git history.
 
 ## Monorepo layout
 
 Capability-driven workspaces (see **[ARCHITECTURE.md](./ARCHITECTURE.md)**):
 
 ```
-apps/       # tideview (TUI), @tideview/web — presentation and composition
-modules/    # @tideview/module-* — product capabilities (planned slots)
-packages/   # @tideview/* — technical foundations (brand, architecture-validator, typescript-config, …)
-plugins/    # @tideview/plugin-* — platform integrations (planned)
+apps/       # tideview (CLI), @tideview/web — thin composition
+modules/    # @tideview/module-* — product capabilities (runtime composition today)
+packages/   # @tideview/* — contracts, SDK, transport, server, TUI, tooling
+plugins/    # README placeholders until platform plugins return
 ```
 
 | Tooling                                       | Purpose               |
@@ -28,10 +28,10 @@ plugins/    # @tideview/plugin-* — platform integrations (planned)
 
 ## Applications
 
-| Package         | Path       | Stack                                               |
-| --------------- | ---------- | --------------------------------------------------- |
-| `tideview`      | `apps/cli` | **Ink 6** TUI + local **Vite** web — public npm CLI |
-| `@tideview/web` | `apps/web` | **Next.js 15** App Router, Tailwind v4, shadcn/ui   |
+| Package         | Path       | Stack                                                       |
+| --------------- | ---------- | ----------------------------------------------------------- |
+| `tideview`      | `apps/cli` | **Ink 6** TUI + local **Vite** web — public npm CLI         |
+| `@tideview/web` | `apps/web` | **Vite 7**, React 19, Tailwind v4, TanStack Router, COSS UI |
 
 Shared copy and versioning constants: **`@tideview/brand`**.
 
@@ -41,43 +41,22 @@ Shared copy and versioning constants: **`@tideview/brand`**.
 
 ```bash
 pnpm install
-pnpm dev
-pnpm validate    # full quality + release policy gates
+pnpm dev          # Vite + loopback API dev entrypoints
+pnpm dev:tui      # Ink welcome screen
+pnpm validate     # full quality + release policy gates
 ```
-
-Individual tasks:
 
 ```bash
 pnpm build
-pnpm typecheck
-pnpm check
-pnpm lint
-pnpm format:check
-pnpm test
-pnpm changeset
-pnpm verify:architecture
 pnpm release:dry-run
+pnpm release:canary:dry-run
 ```
 
 Versioning: [docs/standards/VERSIONING.md](docs/standards/VERSIONING.md). Releasing: [docs/standards/RELEASING.md](docs/standards/RELEASING.md).
 
-```bash
-pnpm --filter tideview dev
-pnpm --filter @tideview/web dev
-```
-
 ## npm package
 
-The public CLI is **`tideview@0.0.1`** from `apps/cli`. Production builds bundle application code, embed compiled web assets, and ship runtime dependencies required for the local Fastify server and Ink TUI (`fastify`, `@fastify/static`, `ink`, `react`).
-
-## npm release
-
-**Published:** [tideview@0.0.1](https://www.npmjs.com/package/tideview) (`latest`). See `docs/standards/RELEASING.md` for stable/canary workflows and OIDC setup.
-
-```bash
-pnpm release:check
-pnpm release:dry-run
-```
+The public CLI is **`tideview`** from `apps/cli` (package version tracks Changesets; target **0.1.0** for this foundation). Production builds embed compiled web assets and ship runtime dependencies for Fastify and Ink.
 
 ## License
 

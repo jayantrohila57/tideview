@@ -1,22 +1,23 @@
-# Phase 02 — application boundary audit
+# Phase 02 — Boundaries (architecture foundation)
 
-## Composition (only `apps/cli`)
+## Composition
 
-| Consumer           | Depends on                                          | Must not import               |
-| ------------------ | --------------------------------------------------- | ----------------------------- |
-| `tideview` CLI     | `packages/tui`, `packages/server`, modules, plugins | `@tideview/web`               |
-| `@tideview/web`    | `packages/contracts`, `packages/brand`              | TUI, server, modules, plugins |
-| `@tideview/tui`    | `packages/contracts`, `packages/brand`              | web, server, modules, plugins |
-| `@tideview/server` | `packages/contracts`, `packages/brand`              | web, tui, modules, plugins    |
+| Layer             | Responsibility                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| `apps/cli`        | CLI routing, `PluginRegistry` wiring, `createTideviewCore()` via `@tideview/module-runtime` |
+| `modules/runtime` | Map registry → `TideviewCore` lifecycle only                                                |
+| `packages/tui`    | Ink welcome presentation                                                                    |
+| `apps/web`        | Vite SPA welcome inside COSS shell                                                          |
+| `packages/server` | Loopback Fastify API + static SPA hosting                                                   |
 
-Plugin wiring and `createTideviewCore()` live in **`apps/cli`** and **`@tideview/module-platform-discovery`** only. Discovery logic is not duplicated in Web or TUI renderers.
+Apps and UI packages **do not** import plugins directly. Platform plugins are **not** bundled in v0.1.0; the registry starts empty.
 
-## Package placement
+## Security
 
-- **`packages/tui`** and **`packages/server`** are presentation/runtime libraries under `packages/*` (depend on `packages` only). This matches “apps compose; packages provide foundations.” They are **not** published independently; the public npm artifact bundles CLI + embedded web assets.
-- **`apps/tui`** / **`apps/server`** remain thin dev entrypoints for `pnpm dev:tui` / `pnpm dev:server`.
+- API routes (except `/api/health` and `/api/session`) require Bearer session token on loopback.
+- `Host` and `Origin` checks mirror the prior Phase 02 server hardening.
 
-## Verified by tooling
+## Tests
 
-- `pnpm verify:architecture` — dependency direction and cycles
-- `pnpm validate` — full monorepo gate
+- Plugin registry and runtime module: in-memory fixture plugins.
+- Transport: ephemeral unix socket fixture (no Docker/Podman required).

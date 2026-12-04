@@ -73,12 +73,12 @@ export function Button({
 		children: (
 			<>
 				{children}
-				{loading && (
+				{loading ? (
 					<Spinner
 						className="pointer-events-none absolute"
 						data-slot="button-loading-indicator"
 					/>
-				)}
+				) : null}
 			</>
 		),
 		className: cn(buttonVariants({ className, size, variant })),

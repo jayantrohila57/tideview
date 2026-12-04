@@ -1,73 +1,53 @@
-# Phase 02 — CLI, Web, TUI, and shared core
+# Phase 02 — Architecture foundation (Tideview v0.1.0)
 
 Progress uses **IST** (`Asia/Kolkata`).
 
 | Updated (IST)    | Implementation | Verified acceptance |
 | ---------------- | -------------- | ------------------- |
-| 2026-12-04 11:15 | **Complete**   | **Pending**         |
+| 2026-12-04 12:45 | **Complete**   | **Pending review**  |
 
-**Implementation complete** means code, mandatory tarball smoke, docs, and Changeset are on the consolidated branch stacked with Phase 01. **Verified acceptance** means you have run the local TUI and Web commands below, CI is green on the single PR → `dev`, and you approve merge — we do not merge, publish, or start Phase 03 until then.
+**Implementation complete** means the architecture-only tree, docs, changeset, and automated gates below. **Verified acceptance** is maintainer review before commit, merge, version bump to **0.1.0**, or publish.
 
 ## Implementation (complete)
 
-- [x] `TideviewCore` in contracts; `createTideviewCore()` in module-platform-discovery; CLI bootstrap (`apps/cli`)
-- [x] `@tideview/tui`, `@tideview/server`; npm root `apps/cli` (`tideview`)
-- [x] Independent interfaces: TUI (Ink) and Web (Vite) — no cross-import; CLI composes core + plugins
-- [x] CLI: default / `tui` / `web`, `--port`, `--no-open`, `--version`, `--help`
-- [x] Web: Vite + COSS UI (`@coss/*` via shadcn registry), neutral tokens, light/dark/system, shell (sidebar, platform switcher, breadcrumbs, connection badges)
-- [x] Fastify loopback API + session Bearer; `/api/session` reachable without Bearer on loopback only
-- [x] Mandatory tarball **web smoke** in release tooling (assets, SPA, session, platforms auth, Host/Origin, port conflict, shutdown)
-- [x] Docs: `apps/cli` publish path, `docs/phase-02/BOUNDARIES.md`
-- [x] Changeset `.changeset/phase-02-cli-web-core.md` (`tideview` minor) — **both** Phase 01 and Phase 02 changesets preserved on consolidated PR
+- [x] `TideviewCore` — `pluginCount`, `initialize()`, `dispose()` (`@tideview/contracts`, `@tideview/module-runtime`)
+- [x] CLI bootstrap: empty `PluginRegistry` composition root (`apps/cli`)
+- [x] `@tideview/plugin-sdk` — `initialize`, `healthCheck`, `resolveCapabilities`, `dispose` (no engine probing)
+- [x] `@tideview/plugin-registry` — register, initialize-once, dispose, fixture-backed tests
+- [x] `@tideview/transport` — unix HTTP helper + isolated socket fixture test
+- [x] Ink TUI welcome only (`packages/tui`); Web welcome + COSS shell (`apps/web`)
+- [x] Fastify loopback API: `/api/health`, `/api/version`, `/api/session`, `/api/app/status` (auth + Host/Origin guards)
+- [x] Unified npm `tideview` bundle; release web + TUI smokes updated for `/api/app/status`
+- [x] Removed from active tree: Docker/Podman plugins, discovery module, discovery contracts/endpoints/screens
+- [x] Changeset `.changeset/architecture-foundation-v0.1.0.md` (`tideview` minor → **0.1.0** when released)
 
-## Validation evidence (local, consolidated branch)
+## Validation evidence
 
 ```bash
-pnpm validate          # architecture, biome, typecheck, build, test, changesets, versions
-pnpm release:dry-run   # TUI PTY smoke + mandatory web smoke (ignore-scripts + normal install)
+pnpm validate
+pnpm release:dry-run
+pnpm release:canary:dry-run
 ```
 
-## Local manual test commands (verified acceptance)
-
-From repository root after `pnpm install`:
+## Local manual test
 
 ```bash
-# TUI — platform discovery (Docker/Podman on host)
 pnpm dev:tui
-
-# Web dashboard — terminal A: API on loopback
-pnpm dev:server
-
-# Web dashboard — terminal B: Vite dev server (proxies /api → TIDEVIEW_API_PORT, default 4177)
-pnpm dev:web
-
-# Or both web + API dev processes in one terminal:
-pnpm dev
+pnpm dev:server   # terminal A
+pnpm dev:web      # terminal B — or pnpm dev
 ```
 
-Production-like single package (optional, closer to npm install):
-
-```bash
-pnpm --filter tideview build
-node apps/cli/dist/main.js                    # default → TUI
-node apps/cli/dist/main.js web --no-open --port 4177   # API + bundled SPA
-# Open http://127.0.0.1:4177 in a browser
-```
+Expect welcome copy only; **no** automatic engine probing or mock platform data.
 
 ## Verified acceptance (pending)
 
-- [x] Single PR **#6** **base `dev`** — PR #5 closed; Phase 01 commit included on same branch
-- [x] **CI required** + **Release verification** + **quality** pass on GitHub Actions (PR #6 → `dev`, 2026-12-04)
-- [ ] Manual TUI test (commands in README section below)
-- [ ] Manual Web test (commands below)
-- [ ] Maintainer sign-off
+- [ ] Maintainer review of refactor diff (no commit/publish until approved)
+- [ ] Manual TUI welcome
+- [ ] Manual Web welcome (http://localhost:5173 in dev)
+- [ ] Sign-off for merge to `dev` and eventual **0.1.0** release
 
-## Not in scope yet
+## Not in scope
 
-- Browser E2E in CI (Playwright) — release web smoke only
-- **COSS `tw-animate-css`** — omitted; minimal motion
-- Merge to `dev`, npm publish, Phase 03 — **blocked on verified acceptance**
-
-## Blockers
-
-_None for implementation._
+- Platform plugins or discovery UI in this release
+- Container management features
+- Browser E2E in CI (tarball web smoke only)

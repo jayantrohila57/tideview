@@ -1,8 +1,6 @@
 import type {
-	DiscoveryError,
 	PlatformCapabilities,
-	PlatformDiscoveryEntry,
-	PlatformEndpointCandidate,
+	PlatformError,
 	PlatformId,
 } from "@tideview/contracts";
 
@@ -16,29 +14,20 @@ export interface PluginDescriptor {
 export interface PluginHealthResult {
 	readonly healthy: boolean;
 	readonly message?: string;
-	readonly errors: readonly DiscoveryError[];
+	readonly errors: readonly PlatformError[];
 }
 
 export interface PlatformPlugin {
 	readonly descriptor: PluginDescriptor;
 
-	/** Enumerate local socket endpoints this plugin can try (read-only). */
-	discoverEndpointCandidates: () => Promise<
-		readonly PlatformEndpointCandidate[]
-	>;
+	initialize: () => Promise<void>;
 
-	/** Probe a single endpoint without mutating engine state. */
-	probeEndpoint: (
-		candidate: PlatformEndpointCandidate,
-	) => Promise<PlatformDiscoveryEntry>;
-
-	/** Declared capability map after a successful probe, or conservative defaults. */
+	/** Declared capability map for this platform integration. */
 	resolveCapabilities: () => PlatformCapabilities;
 
-	/** Lightweight health signal for the active connection, if any. */
+	/** Lightweight health signal without side effects beyond the check itself. */
 	healthCheck: () => Promise<PluginHealthResult>;
 
-	/** Release resources held by the plugin instance. */
 	dispose: () => Promise<void>;
 }
 

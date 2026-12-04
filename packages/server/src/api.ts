@@ -1,9 +1,5 @@
 import { CLI_VERSION } from "@tideview/brand";
-import type {
-	PlatformDiscoveryEntry,
-	PlatformDiscoveryReport,
-	TideviewCore,
-} from "@tideview/contracts";
+import type { TideviewCore } from "@tideview/contracts";
 import type { FastifyInstance } from "fastify";
 
 import { isAllowedApiOrigin, isLoopbackHost } from "./security.js";
@@ -20,24 +16,6 @@ function headerValue(value: string | string[] | undefined): string | undefined {
 		return value[0];
 	}
 	return value;
-}
-
-function mapPlatform(entry: PlatformDiscoveryEntry) {
-	return {
-		id: entry.platformId,
-		displayName: entry.displayName,
-		connectionState: entry.connectionState,
-		engine: entry.engine,
-		capabilities: entry.capabilities,
-		errors: entry.errors,
-		diagnostics: entry.diagnostics,
-		endpoints: entry.endpoints.map((probe) => ({
-			label: probe.candidate.label,
-			path: probe.candidate.endpoint.path,
-			reachable: probe.reachable,
-			connectionState: probe.connectionState,
-		})),
-	};
 }
 
 export async function registerApiRoutes(
@@ -84,22 +62,8 @@ export async function registerApiRoutes(
 		return { token: session.token };
 	});
 
-	app.get(
-		"/api/platforms",
-		async (): Promise<PlatformDiscoveryReport> => core.discoverPlatforms(),
-	);
-
-	app.get<{ Params: { id: string } }>(
-		"/api/platforms/:id",
-		async (request, reply) => {
-			const report = await core.discoverPlatforms();
-			const entry = report.platforms.find(
-				(p) => p.platformId === request.params.id,
-			);
-			if (!entry) {
-				return reply.code(404).send({ error: "platform_not_found" });
-			}
-			return mapPlatform(entry);
-		},
-	);
+	app.get("/api/app/status", async () => ({
+		ready: true,
+		pluginCount: core.pluginCount,
+	}));
 }

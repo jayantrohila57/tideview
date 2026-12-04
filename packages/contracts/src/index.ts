@@ -8,14 +8,8 @@ export type {
 	PlatformEndpointCandidate,
 } from "./connection.js";
 export type { TideviewCore } from "./core.js";
-export type {
-	EndpointProbeResult,
-	PlatformDiscoveryEntry,
-	PlatformDiscoveryReport,
-} from "./discovery.js";
-export type { EngineInfo, EngineVersionInfo } from "./engine.js";
-export type { DiscoveryError, DiscoveryErrorCode } from "./errors.js";
-export { discoveryError } from "./errors.js";
+export type { PlatformError, PlatformErrorCode } from "./errors.js";
+export { platformError } from "./errors.js";
 export type {
 	Fact,
 	InformationKind,

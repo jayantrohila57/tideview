@@ -1,34 +1,24 @@
-# Phase 01 — Platform discovery and plugin architecture
+# Phase 01 — Platform discovery (historical)
 
-Progress tracking uses **IST** (`Asia/Kolkata`).
+Progress uses **IST** (`Asia/Kolkata`).
 
-| Updated (IST)    | Implementation | Verified acceptance |
-| ---------------- | -------------- | ------------------- |
-| 2026-12-04 11:15 | **Complete**   | **Pending**         |
+| Updated (IST)    | Implementation on branch history | Active tree (v0.1.0 foundation) |
+| ---------------- | -------------------------------- | ------------------------------- |
+| 2026-12-04 12:45 | **Complete** in Git history      | **Removed** — not in v0.1.0     |
 
-**Implementation complete** means code, tests, and Changeset are on the consolidated branch. **Verified acceptance** means local manual TUI/Web checks, full CI green on PR targeting `dev`, and explicit maintainer approval — not merge or release.
+Phase 01 delivered Docker/Podman plugins, discovery contracts, `module-platform-discovery`, and discovery UIs. That implementation is **preserved in Git history** on `feat/phase-02-cli-web-core` ancestors but was **intentionally removed** from the working tree for the architecture-only **v0.1.0** foundation.
 
-## Implementation (complete)
+## What remains conceptually
 
-- [x] Shared contracts (`@tideview/contracts`)
-- [x] Plugin SDK v1.0.0 (`@tideview/plugin-sdk`)
-- [x] Plugin registry (`@tideview/plugin-registry`)
-- [x] Unix HTTP transport (`@tideview/transport`)
-- [x] Docker plugin (`@tideview/plugin-docker`) — `/version`, `/_ping`
-- [x] Podman plugin (`@tideview/plugin-podman`) — `/libpod/version`, `/libpod/_ping`
-- [x] Platform discovery module (`@tideview/module-platform-discovery`)
-- [x] Platform discovery UI (Ink) — `packages/tui` (composed by `tideview` CLI; thin `apps/tui` dev entry)
-- [x] Unit tests (fixtures; transport unix socket integration test)
-- [x] Changeset `.changeset/phase-01-platform-discovery.md` (`tideview` minor)
-- [x] `pnpm validate` and `pnpm release:dry-run` on consolidated tree (Phase 02 publish path)
+- [x] Layering lessons: apps compose, modules own capability orchestration, plugins own engines
+- [x] Patterns reused in v0.1.0: `@tideview/contracts`, `@tideview/plugin-sdk`, `@tideview/plugin-registry`, `@tideview/transport`
 
-## Verified acceptance (pending)
+## Not in active tree
 
-- [x] Consolidated PR [#6](https://github.com/jayantrohila57/tideview/pull/6) targeting `dev` — **CI required** and **Release verification** pass (2026-12-04)
-- [ ] Manual: TUI platform discovery with Docker and/or Podman on host
-- [ ] Manual: Web dashboard shows same discovery data (see Phase 02 checklist for commands)
-- [ ] Maintainer sign-off before merge to `dev`, publish, or Phase 03
+- Docker / Podman plugin packages
+- Discovery-specific contract types and API routes
+- Platform discovery Ink / Web screens
 
-## Blockers
+## Verified acceptance
 
-_None for implementation._
+**N/A** for v0.1.0 — acceptance tracked under [Phase 02 / architecture checklist](../phase-02/CHECKLIST.md).

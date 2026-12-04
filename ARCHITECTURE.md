@@ -9,12 +9,12 @@ Tideview is a **capability-driven**, **plugin-oriented** monorepo for visualizat
 
 ## Workspace categories
 
-| Category     | Path         | Responsibility                                                                            |
-| ------------ | ------------ | ----------------------------------------------------------------------------------------- |
-| **Apps**     | `apps/*`     | Rendering, routing, composition, DI, platform-specific UI. No domain or engine logic.     |
-| **Modules**  | `modules/*`  | Product capabilities: domain logic, services, schemas, selectors, runtime-agnostic hooks. |
-| **Packages** | `packages/*` | Shared technical utilities: contracts, SDK, transport, config, TS presets.                |
-| **Plugins**  | `plugins/*`  | Docker / Podman / containerd (etc.): native APIs, discovery, normalization, streaming.    |
+| Category     | Path         | Responsibility                                                                             |
+| ------------ | ------------ | ------------------------------------------------------------------------------------------ |
+| **Apps**     | `apps/*`     | Rendering, routing, composition, DI, platform-specific UI. No domain or engine logic.      |
+| **Modules**  | `modules/*`  | Product capabilities: domain logic, services, schemas, selectors, runtime-agnostic hooks.  |
+| **Packages** | `packages/*` | Shared technical utilities: contracts, SDK, transport, config, TS presets.                 |
+| **Plugins**  | `plugins/*`  | Platform adapters (README placeholders in v0.1.0; implementations ship in later releases). |
 
 ### Current applications
 
@@ -162,14 +162,20 @@ Registration and lookup flow (future): `@tideview/plugin-registry` + `@tideview/
 - **Tasks:** Turborepo (`build`, `dev`, `typecheck`, `test`, `lint`).
 - **Boundaries:** `@tideview/architecture-validator` — AST-based checks for workspace dependencies, import direction, deep imports, cycles, and web client/server boundaries (`pnpm verify:architecture`).
 
+## Current foundation (v0.1.0)
+
+- **`modules/runtime`** — composes `PluginRegistry` into `TideviewCore` (`initialize` / `dispose`).
+- **`plugins/*`** — README-only slots (`docker`, `podman`, …); prior engine plugin code lives in Git history only.
+- **Discovery** — not in the active tree; future modules/plugins reintroduce platform capabilities behind contracts.
+
 ## Planned layout
 
 ```
 tideview/
 ├── apps/cli, apps/tui, apps/web, apps/server
-├── modules/{platforms,containers,images,...}
+├── modules/{runtime,platforms,containers,...}
 ├── packages/{contracts,plugin-sdk,...,typescript-config}
-└── plugins/{docker,podman,containerd}
+└── plugins/{docker,podman,containerd}   # README placeholders until implemented
 ```
 
-Reserved directories may contain README-only placeholders until implementation begins. Do not add empty `package.json` files for scaffolding.
+Reserved directories use README-only placeholders until implementation begins. Do not add empty `package.json` files for scaffolding.

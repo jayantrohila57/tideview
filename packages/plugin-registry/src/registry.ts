@@ -6,6 +6,7 @@ import { PluginNotFoundError } from "./plugin-not-found-error.js";
 
 export class PluginRegistry {
 	private readonly plugins = new Map<PlatformId, PlatformPlugin>();
+	private initialized = false;
 
 	register(plugin: PlatformPlugin): void {
 		const { id } = plugin.descriptor;
@@ -31,9 +32,12 @@ export class PluginRegistry {
 		return [...this.plugins.values()];
 	}
 
-	initialize(): Promise<void> {
-		void this.plugins;
-		return Promise.resolve();
+	async initializeAll(): Promise<void> {
+		if (this.initialized) {
+			return;
+		}
+		await Promise.all([...this.plugins.values()].map((p) => p.initialize()));
+		this.initialized = true;
 	}
 
 	resolveCapabilities(platformId: PlatformId): PlatformCapabilities {
@@ -43,5 +47,6 @@ export class PluginRegistry {
 	async disposeAll(): Promise<void> {
 		await Promise.all([...this.plugins.values()].map((p) => p.dispose()));
 		this.plugins.clear();
+		this.initialized = false;
 	}
 }
