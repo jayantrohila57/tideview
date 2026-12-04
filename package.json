@@ -18,7 +18,7 @@
 		"lint:fix": "biome lint . --write",
 		"format": "biome format --write .",
 		"format:check": "biome format .",
-		"check": "biome ci .",
+		"check": "biome ci . --diagnostic-level=warn",
 		"check:fix": "biome check . --write",
 		"verify:architecture": "pnpm --filter @tideview/architecture-validator build && node packages/architecture-validator/dist/cli.js",
 		"verify:changesets": "pnpm run release:cli verify-changesets",

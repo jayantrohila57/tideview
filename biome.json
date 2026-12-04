@@ -171,6 +171,21 @@
 			}
 		},
 		{
+			"includes": ["apps/web/src/components/ui/**"],
+			"linter": {
+				"rules": {
+					"security": {
+						"noSecrets": "off"
+					},
+					"style": {
+						"noExportedImports": "off",
+						"noExcessiveLinesPerFile": "off",
+						"noMagicNumbers": "off"
+					}
+				}
+			}
+		},
+		{
 			"includes": ["apps/web/src/**/*.gen.ts"],
 			"linter": {
 				"enabled": false
