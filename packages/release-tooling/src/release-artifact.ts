@@ -253,6 +253,15 @@ function normalizePtyText(text: string): string {
 	return stripAnsi(text).replace(/\r?\n/gu, "");
 }
 
+/** Whether captured PTY output includes the packaged welcome screen markers. */
+export function ptyTranscriptShowsWelcome(transcript: string): boolean {
+	const compact = normalizePtyText(transcript).replace(/\s/gu, "");
+	return (
+		compact.includes("Seewhatyou'rerunning") ||
+		compact.includes("PressqorEsctoexit")
+	);
+}
+
 /** GitHub Actions often yields empty `script(1)` transcripts; Python PTY is reliable on Linux CI. */
 const LINUX_PTY_STARTUP_PY = `
 import os, pty, select, signal, sys, time
@@ -293,7 +302,7 @@ function runPythonPtyStartup(
 	bin: string,
 	env: NodeJS.ProcessEnv,
 	waitSeconds: number,
-): string {
+): { combined: string; status: number | null; spawnError?: Error } {
 	const result = spawnSync("python3", ["-c", LINUX_PTY_STARTUP_PY], {
 		encoding: "utf8",
 		env: {
@@ -304,7 +313,11 @@ function runPythonPtyStartup(
 		},
 		timeout: (waitSeconds + 8) * 1000,
 	});
-	return `${result.stdout}\n${result.stderr}`;
+	return {
+		combined: `${result.stdout}\n${result.stderr}`,
+		status: result.status,
+		spawnError: result.error,
+	};
 }
 
 function runScriptSession(
@@ -343,14 +356,32 @@ function runScriptPtySmoke(
 		env,
 		12_000,
 	).combined;
+	let usedPythonPtyFallback = false;
+	let pythonExit: number | null = null;
 	if (!normalizePtyText(startupCombined).trim()) {
-		startupCombined = runPythonPtyStartup(tideviewBin, env, 5);
+		usedPythonPtyFallback = true;
+		const python = runPythonPtyStartup(tideviewBin, env, 5);
+		pythonExit = python.status;
+		startupCombined = python.combined;
+		if (python.spawnError) {
+			return {
+				supported: true,
+				ok: false,
+				message: `Python PTY capture failed to start: ${python.spawnError.message}`,
+			};
+		}
 	}
 	const normalized = normalizePtyText(startupCombined);
-	const compact = normalized.replace(/\s/gu, "");
-	const taglineOk =
-		compact.includes("Seewhatyou'rerunning") ||
-		compact.includes("PressqorEsctoexit");
+	if (!normalized.trim()) {
+		return {
+			supported: true,
+			ok: false,
+			message: usedPythonPtyFallback
+				? `PTY startup produced no output after script and python3 pty (python exit ${pythonExit ?? "?"}).`
+				: "PTY startup produced no output from script(1) session.",
+		};
+	}
+	const taglineOk = ptyTranscriptShowsWelcome(startupCombined);
 	const sigint = runScriptSession(
 		`${quoted} & pid=$!; sleep 0.6; kill -INT $pid; wait $pid`,
 		env,
@@ -361,16 +392,17 @@ function runScriptPtySmoke(
 	const terminalRestored =
 		sttyAfter.status === 0 && !sttyAfter.stderr.includes("Inappropriate");
 	if (!taglineOk) {
+		const via = usedPythonPtyFallback ? "python3 pty" : "script(1)";
 		return {
 			supported: true,
 			ok: false,
-			message: `PTY startup missing tagline. Normalized: ${normalized.slice(0, 240)}`,
+			message: `PTY startup missing tagline (via ${via}). Normalized: ${normalized.slice(0, 240)}`,
 		};
 	}
 	return {
 		supported: true,
 		ok: taglineOk,
-		message: `PTY startup ${taglineOk ? "OK" : "failed"}; SIGINT ${sigintOk ? "OK" : "check logs"}; terminal restore ${terminalRestored ? "OK" : "check stty"}.`,
+		message: `PTY startup OK; SIGINT ${sigintOk ? "OK" : "check logs"}; terminal restore ${terminalRestored ? "OK" : "check stty"}.`,
 	};
 }
 
