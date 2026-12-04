@@ -7,6 +7,16 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 
+function ThemeIcon({ theme }: { readonly theme: string | undefined }) {
+	if (theme === "dark") {
+		return <Moon className="size-4" aria-hidden={true} />;
+	}
+	if (theme === "light") {
+		return <Sun className="size-4" aria-hidden={true} />;
+	}
+	return <Monitor className="size-4" aria-hidden={true} />;
+}
+
 export function ThemeToggle() {
 	const { theme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
@@ -16,13 +26,7 @@ export function ThemeToggle() {
 	}, []);
 
 	const icon = mounted ? (
-		theme === "dark" ? (
-			<Moon className="size-4" aria-hidden={true} />
-		) : theme === "light" ? (
-			<Sun className="size-4" aria-hidden={true} />
-		) : (
-			<Monitor className="size-4" aria-hidden={true} />
-		)
+		<ThemeIcon theme={theme} />
 	) : (
 		<Sun className="size-4" aria-hidden={true} />
 	);
