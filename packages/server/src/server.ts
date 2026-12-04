@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 
@@ -7,6 +6,10 @@ import type { TideviewCore } from "@tideview/contracts";
 import Fastify from "fastify";
 
 import { registerApiRoutes } from "./api.js";
+import {
+	type OpenBrowserLaunch,
+	openBrowserInBackground,
+} from "./open-browser.js";
 import { resolveWebRoot } from "./paths.js";
 import { createSessionAuth } from "./session.js";
 
@@ -15,6 +18,8 @@ export interface StartServerOptions {
 	readonly port: number;
 	readonly host?: string;
 	readonly openBrowser?: boolean;
+	/** Overrides browser launch (tests only). */
+	readonly openBrowserLaunch?: OpenBrowserLaunch;
 	/** When omitted, bundled assets are resolved; pass `null` for API-only (dev with Vite). */
 	readonly webRoot?: string | null;
 }
@@ -28,21 +33,6 @@ async function isPortAvailable(port: number, host: string): Promise<boolean> {
 		});
 		tester.listen(port, host);
 	});
-}
-
-function openBrowser(url: string): void {
-	if (process.platform === "darwin") {
-		spawn("open", [url], { detached: true, stdio: "ignore" }).unref();
-		return;
-	}
-	if (process.platform === "win32") {
-		spawn("cmd", ["/c", "start", "", url], {
-			detached: true,
-			stdio: "ignore",
-		}).unref();
-		return;
-	}
-	spawn("xdg-open", [url], { detached: true, stdio: "ignore" }).unref();
 }
 
 export async function startTideviewServer(
@@ -96,12 +86,9 @@ export async function startTideviewServer(
 	const url = `http://${host}:${options.port}/`;
 	process.stdout.write(`Tideview web listening on ${url}\n`);
 	if (options.openBrowser) {
-		try {
-			openBrowser(url);
-		} catch {
-			process.stderr.write(
-				`Could not open a browser automatically. Open ${url} manually.\n`,
-			);
-		}
+		const launch = options.openBrowserLaunch ?? openBrowserInBackground;
+		launch(url, (message) => {
+			process.stderr.write(message);
+		});
 	}
 }
