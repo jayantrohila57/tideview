@@ -13,6 +13,7 @@ out
 
 # Release pack output (regenerate via pnpm release:pack)
 .release-artifact
+apps/cli/.package.dev.json
 
 # Environment
 .env

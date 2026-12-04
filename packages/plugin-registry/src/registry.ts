@@ -32,6 +32,7 @@ export class PluginRegistry {
 	}
 
 	initialize(): Promise<void> {
+		void this.plugins;
 		return Promise.resolve();
 	}
 

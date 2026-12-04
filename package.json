@@ -6,7 +6,10 @@
 	"scripts": {
 		"prepare": "lefthook install",
 		"build": "turbo run build",
-		"dev": "turbo run dev",
+		"dev": "pnpm --parallel --filter @tideview/web --filter @tideview/server-app run dev",
+		"dev:tui": "pnpm --filter tideview run dev:tui",
+		"dev:web": "pnpm --filter @tideview/web run dev",
+		"dev:server": "pnpm --filter tideview run dev:server",
 		"clean": "turbo run clean --continue && rimraf .turbo",
 		"typecheck": "turbo run typecheck",
 		"test": "turbo run test",

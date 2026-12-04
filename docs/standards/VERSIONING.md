@@ -26,7 +26,7 @@ Do **not** edit `version` fields during normal development commits. Use `pnpm ch
 | Path         | Package              | Visibility      | Initial version |
 | ------------ | -------------------- | --------------- | --------------- |
 | Root         | `@tideview/monorepo` | private `0.0.0` | —               |
-| `apps/tui`   | `tideview`           | **public npm**  | `0.0.1`         |
+| `apps/cli`   | `tideview`           | **public npm**  | `0.0.1`         |
 | `apps/web`   | `@tideview/web`      | private         | `0.0.0`         |
 | `packages/*` | `@tideview/<name>`   | private         | `0.0.0`         |
 

@@ -28,10 +28,10 @@ plugins/    # @tideview/plugin-* — platform integrations (planned)
 
 ## Applications
 
-| Package         | Path       | Stack                                             |
-| --------------- | ---------- | ------------------------------------------------- |
-| `tideview`      | `apps/tui` | **Ink 6**, React 19, Node.js — public npm CLI     |
-| `@tideview/web` | `apps/web` | **Next.js 15** App Router, Tailwind v4, shadcn/ui |
+| Package         | Path       | Stack                                               |
+| --------------- | ---------- | --------------------------------------------------- |
+| `tideview`      | `apps/cli` | **Ink 6** TUI + local **Vite** web — public npm CLI |
+| `@tideview/web` | `apps/web` | **Next.js 15** App Router, Tailwind v4, shadcn/ui   |
 
 Shared copy and versioning constants: **`@tideview/brand`**.
 
@@ -68,7 +68,7 @@ pnpm --filter @tideview/web dev
 
 ## npm package
 
-The public CLI is **`tideview@0.0.1`** from `apps/tui`. The production bundle inlines `@tideview/brand` at build time; published runtime dependencies are **ink** and **react** only.
+The public CLI is **`tideview@0.0.1`** from `apps/cli`. Production builds bundle application code, embed compiled web assets, and ship runtime dependencies required for the local Fastify server and Ink TUI (`fastify`, `@fastify/static`, `ink`, `react`).
 
 ## npm release
 

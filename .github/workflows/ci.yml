@@ -23,7 +23,11 @@ jobs:
         with:
           filters: |
             release:
+              - "apps/cli/**"
               - "apps/tui/**"
+              - "apps/web/**"
+              - "packages/tui/**"
+              - "packages/server/**"
               - "packages/**"
               - "scripts/**"
               - "pnpm-lock.yaml"

@@ -13,6 +13,10 @@ import { join } from "node:path";
 import process from "node:process";
 
 import { validatePackManifest } from "./verify-pack.js";
+import {
+	resolveInstalledTideviewBin,
+	runTarballWebSmoke,
+} from "./web-smoke.js";
 
 export const RELEASE_ARTIFACT_DIR = ".release-artifact";
 
@@ -111,15 +115,27 @@ export function packTideview(
 	channel: "stable" | "canary",
 ): ReleaseArtifactManifest {
 	buildTideviewRelease(root);
+	const cliDir = join(root, "apps", "cli");
+	const prepare = spawnSync("node", ["scripts/prepare-publish.mjs"], {
+		cwd: cliDir,
+		stdio: "inherit",
+	});
+	if (prepare.status !== 0) {
+		throw new Error(`prepare-publish failed (exit ${prepare.status ?? 1}).`);
+	}
 	const pack = spawnSync("npm", ["pack", "--pack-destination", root], {
-		cwd: join(root, "apps", "tui"),
+		cwd: cliDir,
+		stdio: "inherit",
+	});
+	spawnSync("node", ["scripts/restore-publish.mjs"], {
+		cwd: cliDir,
 		stdio: "inherit",
 	});
 	if (pack.status !== 0) {
 		throw new Error(`npm pack failed (exit ${pack.status ?? 1}).`);
 	}
 	const pkg = JSON.parse(
-		readFileSync(join(root, "apps", "tui", "package.json"), "utf8"),
+		readFileSync(join(cliDir, "package.json"), "utf8"),
 	) as { name: string; version: string };
 	const tarball = join(root, `${pkg.name}-${pkg.version}.tgz`);
 	const errors = validatePackManifest(root, { channel, tarballPath: tarball });
@@ -144,14 +160,17 @@ export interface TarballSmokeOptions {
 	tarballPath: string;
 	ignoreScripts: boolean;
 	ptyInteractive: boolean;
+	webSmoke: boolean;
 	expectedVersionPattern?: RegExp;
 }
 
-export function runTarballInstallSmoke(options: TarballSmokeOptions): {
+export async function runTarballInstallSmoke(
+	options: TarballSmokeOptions,
+): Promise<{
 	versionStdout: string;
 	ptySupported: boolean;
 	ptyMessage?: string;
-} {
+}> {
 	const tempDir = mkdtempSync(join(tmpdir(), "tideview-smoke-"));
 	try {
 		spawnSync("npm", ["init", "-y"], { cwd: tempDir, stdio: "ignore" });
@@ -199,6 +218,14 @@ export function runTarballInstallSmoke(options: TarballSmokeOptions): {
 			if (ptyResult.supported && !ptyResult.ok) {
 				throw new Error(ptyResult.message ?? "PTY interactive smoke failed.");
 			}
+		}
+		if (options.webSmoke) {
+			const tideviewBin = resolveInstalledTideviewBin(tempDir);
+			await runTarballWebSmoke({
+				installDir: tempDir,
+				tideviewBin,
+				env: smokeEnv,
+			});
 		}
 		return { versionStdout: version.stdout, ptySupported, ptyMessage };
 	} finally {

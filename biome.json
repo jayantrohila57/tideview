@@ -10,7 +10,7 @@
 		"ignoreUnknown": false
 	},
 	"tailwind": {
-		"stylesheet": "./apps/web/app/globals.css"
+		"stylesheet": "./apps/web/src/styles/globals.css"
 	},
 	"css": {
 		"parser": {
@@ -144,13 +144,39 @@
 	},
 	"overrides": [
 		{
-			"includes": ["apps/web/components/ui/**"],
+			"includes": [
+				"apps/web/src/**",
+				"apps/web/index.html",
+				"apps/web/vite.config.ts"
+			],
 			"linter": {
 				"rules": {
-					"security": {
-						"noSecrets": "off"
+					"correctness": {
+						"noNodejsModules": "off",
+						"noUnresolvedImports": "off"
+					},
+					"style": {
+						"noJsxLiterals": "off",
+						"noProcessEnv": "off"
+					},
+					"performance": {
+						"noJsxPropsBind": "off",
+						"useSolidForComponent": "off"
+					},
+					"suspicious": {
+						"noReactSpecificProps": "off",
+						"noDeprecatedImports": "off"
 					}
 				}
+			}
+		},
+		{
+			"includes": ["apps/web/src/**/*.gen.ts"],
+			"linter": {
+				"enabled": false
+			},
+			"formatter": {
+				"enabled": false
 			}
 		},
 		{
@@ -174,15 +200,6 @@
 			}
 		},
 		{
-			"includes": ["apps/web/next-env.d.ts"],
-			"linter": {
-				"enabled": false
-			},
-			"formatter": {
-				"enabled": false
-			}
-		},
-		{
 			"includes": [".changeset/**"],
 			"formatter": {
 				"enabled": false
@@ -194,6 +211,9 @@
 		{
 			"includes": [
 				"apps/tui/**",
+				"apps/cli/**",
+				"packages/tui/**",
+				"packages/server/**",
 				"packages/architecture-validator/**",
 				"packages/release-tooling/**",
 				"packages/brand/**",

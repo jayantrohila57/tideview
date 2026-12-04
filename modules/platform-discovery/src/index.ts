@@ -1,3 +1,4 @@
+export { createTideviewCore } from "./core.js";
 export {
 	runPlatformDiscovery,
 	selectDefaultPlatformIndex,

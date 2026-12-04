@@ -46,7 +46,7 @@ jobs:
       - name: Snapshot version (ephemeral)
         run: |
           pnpm exec changeset version --snapshot canary
-          cat apps/tui/package.json | head -5
+          cat apps/cli/package.json | head -5
 
       - name: Build and pack
         env:

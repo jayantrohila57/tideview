@@ -24,7 +24,7 @@ it("verifyVersions rejects private publishable tideview", () => {
 		private: true,
 		version: "0.0.0",
 	});
-	writePackage(join(root, "apps", "tui"), {
+	writePackage(join(root, "apps", "cli"), {
 		name: "tideview",
 		version: "0.0.1",
 		private: true,
@@ -42,7 +42,7 @@ it("verifyVersions accepts tideview at 0.0.1 public", () => {
 		private: true,
 		version: "0.0.0",
 	});
-	writePackage(join(root, "apps", "tui"), {
+	writePackage(join(root, "apps", "cli"), {
 		name: "tideview",
 		version: "0.0.1",
 		publishConfig: { access: "public" },
@@ -54,6 +54,6 @@ it("verifyVersions accepts tideview at 0.0.1 public", () => {
 		(e) => !(e.includes("Build output") || e.includes("Unauthorized staged")),
 	);
 	assert.equal(errors.length, 0);
-	assert.ok(existsSync(join(root, "apps", "tui", "package.json")));
+	assert.ok(existsSync(join(root, "apps", "cli", "package.json")));
 	rmSync(root, { recursive: true, force: true });
 });

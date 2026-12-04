@@ -7,6 +7,7 @@ export type {
 	LocalSocketScheme,
 	PlatformEndpointCandidate,
 } from "./connection.js";
+export type { TideviewCore } from "./core.js";
 export type {
 	EndpointProbeResult,
 	PlatformDiscoveryEntry,
