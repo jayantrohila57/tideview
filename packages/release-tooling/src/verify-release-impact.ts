@@ -7,7 +7,7 @@ import {
 	PUBLISHED_CLI_PACKAGE,
 	RELEASE_IMPACT_PATH_PREFIXES,
 } from "./constants.js";
-import { stagedDiffNameOnly } from "./git.js";
+import { stagedDiff, stagedDiffNameOnly, stagedFileContent } from "./git.js";
 import { computeStagedFingerprint } from "./release-impact-fingerprint.js";
 import { tideviewWorkspaceDependencyPrefixes } from "./tideview-deps.js";
 import { listChangesetFiles } from "./verify-changesets.js";
@@ -64,12 +64,35 @@ function loadNoRelease(root: string): NoReleaseAssessment | null {
 	}
 }
 
-function changesetTargetsPackage(
-	filePath: string,
+function changesetContentTargetsPackage(
+	content: string,
 	packageName: string,
 ): boolean {
-	const content = readFileSync(filePath, "utf8");
 	return content.includes(`"${packageName}":`);
+}
+
+function readChangesetContent(root: string, relPath: string): string | null {
+	const fromIndex = stagedFileContent(relPath);
+	if (fromIndex !== null) {
+		return fromIndex;
+	}
+	const fullPath = join(root, relPath);
+	if (!existsSync(fullPath)) {
+		return null;
+	}
+	return readFileSync(fullPath, "utf8");
+}
+
+function changesetTargetsPackage(
+	root: string,
+	relPath: string,
+	packageName: string,
+): boolean {
+	const content = readChangesetContent(root, relPath);
+	if (content === null) {
+		return false;
+	}
+	return changesetContentTargetsPackage(content, packageName);
 }
 
 function stagedIncludesTideviewChangeset(
@@ -81,19 +104,55 @@ function stagedIncludesTideviewChangeset(
 			p.startsWith(".changeset/") &&
 			p.endsWith(".md") &&
 			p !== ".changeset/README.md" &&
-			changesetTargetsPackage(join(root, p), PUBLISHED_CLI_PACKAGE),
+			changesetTargetsPackage(root, p, PUBLISHED_CLI_PACKAGE),
 	);
 }
 
 function pendingTideviewChangeset(root: string): boolean {
-	return listChangesetFiles(join(root, ".changeset")).some((file) =>
-		changesetTargetsPackage(file, PUBLISHED_CLI_PACKAGE),
-	);
+	return listChangesetFiles(join(root, ".changeset")).some((file) => {
+		const rel = file.startsWith(`${root}/`)
+			? file.slice(root.length + 1)
+			: file;
+		return changesetTargetsPackage(root, rel, PUBLISHED_CLI_PACKAGE);
+	});
 }
 
 function transitiveDependencyTouched(root: string, staged: string[]): boolean {
 	const prefixes = tideviewWorkspaceDependencyPrefixes(root);
 	return staged.some((p) => prefixes.some((prefix) => p.startsWith(prefix)));
+}
+
+/** Matches automated `chore(release): version packages` commits from Changesets. */
+function stagedVersionPackagesCommit(staged: string[]): boolean {
+	const hasCliChangelog = staged.includes("apps/cli/CHANGELOG.md");
+	const hasCliPackage = staged.includes("apps/cli/package.json");
+	const hasChangesetPath = staged.some(
+		(p) =>
+			p.startsWith(".changeset/") &&
+			p.endsWith(".md") &&
+			p !== ".changeset/README.md",
+	);
+	return hasCliChangelog && hasCliPackage && hasChangesetPath;
+}
+
+function stagedDeletedChangesetTargetsPackage(packageName: string): boolean {
+	const diff = stagedDiff();
+	if (!diff.includes("diff --git a/.changeset/")) {
+		return false;
+	}
+	const blocks = diff.split(/^diff --git /mu).filter(Boolean);
+	for (const block of blocks) {
+		if (!block.includes("a/.changeset/") || !block.includes(".md")) {
+			continue;
+		}
+		if (!block.includes("deleted file mode")) {
+			continue;
+		}
+		if (block.includes(`"${packageName}":`)) {
+			return true;
+		}
+	}
+	return false;
 }
 
 export function releaseImpactStagedPaths(
@@ -106,6 +165,10 @@ export function releaseImpactStagedPaths(
 export function verifyReleaseImpact(root: string): string[] {
 	const staged = stagedDiffNameOnly();
 	if (staged.length === 0) {
+		return [];
+	}
+
+	if (stagedVersionPackagesCommit(staged)) {
 		return [];
 	}
 
@@ -132,9 +195,16 @@ export function verifyReleaseImpact(root: string): string[] {
 	const requiresPublicChangeset =
 		transitive || impactPaths.some((p) => p.startsWith("apps/cli/"));
 
+	const consumedTideviewChangeset = stagedDeletedChangesetTargetsPackage(
+		PUBLISHED_CLI_PACKAGE,
+	);
 	if (
 		requiresPublicChangeset &&
-		!(hasNewTideviewChangeset || existingPendingTideview)
+		!(
+			hasNewTideviewChangeset ||
+			existingPendingTideview ||
+			consumedTideviewChangeset
+		)
 	) {
 		if (!noReleaseUpdated) {
 			return [
