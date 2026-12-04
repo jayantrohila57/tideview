@@ -60,6 +60,8 @@ export function smokeInstallEnv(ignoreScripts: boolean): NodeJS.ProcessEnv {
 	const env: NodeJS.ProcessEnv = {
 		PATH: process.env.PATH ?? "",
 		HOME: process.env.HOME ?? "",
+		// Installed CLI pulls React from npm; production avoids dev-only reconciler noise in PTY smokes.
+		NODE_ENV: "production",
 	};
 	for (const [key, value] of Object.entries(process.env)) {
 		if (key.startsWith("npm_config_")) {
@@ -258,7 +260,7 @@ function runScriptPtySmoke(
 	const quoted = shellQuoteSingle(tideviewBin);
 	const startup = spawnSync(
 		"script",
-		["-q", "-c", `sleep 2.5; printf q | ${quoted}`, "/dev/null"],
+		["-q", "-c", `sleep 5; printf q | ${quoted}`, "/dev/null"],
 		{
 			encoding: "utf8",
 			env: { ...env, TERM: "xterm-color" },
