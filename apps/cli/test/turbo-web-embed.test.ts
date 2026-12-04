@@ -16,7 +16,12 @@ function turboBuildTideview(): void {
 	const result = spawnSync(
 		"pnpm",
 		["exec", "turbo", "run", "build", "--filter=tideview"],
-		{ cwd: repoRoot, stdio: "pipe", encoding: "utf8" },
+		{
+			cwd: repoRoot,
+			stdio: "pipe",
+			encoding: "utf8",
+			shell: process.platform === "win32",
+		},
 	);
 	if (result.status !== 0) {
 		throw new Error(`turbo build failed:\n${result.stderr}\n${result.stdout}`);

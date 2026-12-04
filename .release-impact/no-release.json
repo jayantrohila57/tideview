@@ -1,12 +1,8 @@
 {
-	"assessedAt": "2026-12-04T09:35:00.000Z",
+	"assessedAt": "2026-12-04T11:39:03.716Z",
 	"impact": "none",
-	"reason": "Changesets format config and versioning scripts only; no tideview npm version change (pending architecture-foundation changeset).",
+	"reason": "Windows CI test spawn fix only; no change to published tideview behavior.",
 	"packages": [],
-	"stagedPaths": [
-		".release-impact/no-release.json",
-		".changeset/config.json",
-		"package.json"
-	],
-	"stagedFingerprint": "placeholder"
+	"stagedPaths": ["apps/cli/test/turbo-web-embed.test.ts"],
+	"stagedFingerprint": "a505d41ac45e1f6c9d12ffd3d2d8189464e644fb7db7d55c9bd1352711f576ec"
 }
