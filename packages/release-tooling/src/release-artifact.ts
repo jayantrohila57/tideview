@@ -258,15 +258,12 @@ function runScriptPtySmoke(
 	env: NodeJS.ProcessEnv,
 ): PtySmokeResult {
 	const quoted = shellQuoteSingle(tideviewBin);
-	const startup = spawnSync(
-		"script",
-		["-q", "-c", `sleep 5; printf q | ${quoted}`, "/dev/null"],
-		{
-			encoding: "utf8",
-			env: { ...env, TERM: "xterm-color" },
-			timeout: 15_000,
-		},
-	);
+	// tideview must be script's main process (not stdin from a pipe) so Ink gets a PTY.
+	const startup = spawnSync("script", ["-q", "-c", quoted, "/dev/null"], {
+		encoding: "utf8",
+		env: { ...env, TERM: "xterm-color" },
+		timeout: 6000,
+	});
 	const combinedStartup = `${startup.stdout}\n${startup.stderr}`;
 	const normalized = normalizePtyText(combinedStartup);
 	const compact = normalized.replace(/\s/gu, "");
