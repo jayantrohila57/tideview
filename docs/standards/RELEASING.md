@@ -14,6 +14,19 @@
 
 Stable and canary publication share the GitHub Actions concurrency group **`npm-publish-tideview`** (only one npm publish at a time).
 
+## CI triggers (automation vs manual)
+
+| Stage                  | When                                  | Workflow                        |
+| ---------------------- | ------------------------------------- | ------------------------------- |
+| Development quality    | Every PR; push `main`/`dev`           | `ci.yml` → `CI required`        |
+| Release dry-runs       | Release paths or branch push          | `ci.yml` → Release verification |
+| Cross-platform runtime | Stable publish only (or manual)       | `compatibility-stable.yml`      |
+| Version PR             | Push `main`                           | `release-version.yml`           |
+| Stable npm publish     | Manual `PUBLISH` after matrix + gates | `release-publish.yml`           |
+| Canary npm             | Manual on `dev`                       | `canary.yml`                    |
+
+PRs do **not** run the full OS × Node matrix; that runs before stable publication.
+
 ## Local validation
 
 ```bash

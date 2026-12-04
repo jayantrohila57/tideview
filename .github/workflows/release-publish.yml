@@ -17,8 +17,13 @@ permissions:
   id-token: write
 
 jobs:
+  compatibility:
+    if: github.event.inputs.confirm == 'PUBLISH'
+    uses: ./.github/workflows/compatibility-stable.yml
+
   publish:
     name: Publish tideview (latest)
+    needs: compatibility
     runs-on: ubuntu-latest
     environment: npm-publish-stable
     if: github.event.inputs.confirm == 'PUBLISH'

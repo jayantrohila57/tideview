@@ -41,6 +41,17 @@ pnpm validate
 
 Includes architecture, Biome (`pnpm check`), typecheck, build, tests, Changesets policy, and version policy. See `docs/standards/CODE-QUALITY.md` and `docs/standards/VERSIONING.md`.
 
+## CI/CD (remote)
+
+- **Development PRs:** `.github/workflows/ci.yml` runs full `pnpm validate` once (Ubuntu, Node 22). Release-touching changes also run release dry-runs. Required check: **`CI required`**.
+- **Stable publish:** `release-publish.yml` runs the full OS × Node matrix (`compatibility-stable.yml`), then validate, pack, and npm publish with provenance.
+- **Canary:** manual `canary.yml` from `dev`; tag `canary`.
+- **Local commits** still require full pre-commit validation — CI does not replace hooks.
+
+See `docs/standards/CI-CD.md`, `docs/standards/GIT-WORKFLOW.md`, and `docs/standards/RELEASING.md`.
+
+Agents must **never** merge, publish, or change branch protection without explicit user approval.
+
 ## Boundaries enforced by tooling
 
 - Workspace `package.json` dependency direction and cycles
