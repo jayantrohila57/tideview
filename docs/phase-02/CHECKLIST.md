@@ -4,7 +4,7 @@ Progress uses **IST** (`Asia/Kolkata`).
 
 | Updated (IST)    | Implementation | Verified acceptance |
 | ---------------- | -------------- | ------------------- |
-| 2026-12-04 13:45 | **Complete**   | **Accepted**        |
+| 2026-12-04 16:40 | **Complete**   | **Accepted**        |
 
 **Implementation complete** means the architecture-only tree, docs, changeset, and automated gates below. **Verified acceptance** is maintainer review before commit, merge, version bump to **0.1.0**, or publish.
 
@@ -47,6 +47,15 @@ Accepted **2026-12-04 13:45 IST** (maintainer sign-off for architecture-only fou
 - [x] Manual TUI welcome (`pnpm dev:tui`)
 - [x] Manual Web welcome (dev — `pnpm dev` / http://localhost:5173)
 - [x] Sign-off for merge to `dev` and eventual **0.1.0** release (stable publish not executed yet)
+
+## macOS consumer testing (published canary)
+
+Accepted **2026-12-04** (maintainer) — npm install `tideview@canary` (`0.0.0-canary-20261204103548`) on macOS:
+
+- [x] `npx tideview@canary --version` — expected prerelease version
+- [x] `npx tideview@canary tui` — Ink welcome TUI
+- [x] `npx tideview@canary web` — loopback dashboard (default port **4177**)
+- [x] Sign-off to promote `dev` → `main` and publish stable **0.1.0**
 
 ## Not in scope
 
