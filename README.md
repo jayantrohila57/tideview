@@ -72,15 +72,11 @@ The public CLI is **`tideview@0.0.1`** from `apps/tui`. The production bundle in
 
 ## npm release
 
-Publishing is manual. From the repo root:
+**Published:** [tideview@0.0.1](https://www.npmjs.com/package/tideview) (`latest`). See `docs/standards/RELEASING.md` for stable/canary workflows and OIDC setup.
 
 ```bash
-pnpm install
-pnpm validate
-
-cd apps/tui
-npm pack --dry-run
-npm publish --access public   # when explicitly approved
+pnpm release:check
+pnpm release:dry-run
 ```
 
 ## License
