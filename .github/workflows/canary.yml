@@ -55,6 +55,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           pnpm exec changeset version --snapshot canary
+          pnpm exec biome format --write --no-errors-on-unmatched apps/cli/CHANGELOG.md
           cat apps/cli/package.json | head -5
 
       - name: Build and pack
