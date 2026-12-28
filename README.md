@@ -62,7 +62,6 @@ The public CLI is **`tideview`** from `apps/cli` (package version tracks Changes
 
 MIT — see [LICENSE](./LICENSE).
 
-
 ## Project completion
 
 **MVP: 40% (2/5)** · **Overall: 25% (2/8)** — milestone-based estimate, 2026-12-28.
