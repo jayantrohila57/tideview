@@ -61,3 +61,11 @@ The public CLI is **`tideview`** from `apps/cli` (package version tracks Changes
 ## License
 
 MIT — see [LICENSE](./LICENSE).
+
+## Project completion
+
+**MVP: 40% (2/5)** · **Overall: 25% (2/8)** — milestone-based estimate, 2026-12-28.
+
+The active release line has architectural contracts/plugin lifecycle and CLI/TUI/web scaffolding. MVP still needs runtime discovery, actual runtime plugins, and usable runtime inspection UI. Broader milestones also include cross-runtime integration, lifecycle/operational workflows, and end-to-end release verification. See [Status](#status); prior discovery code in Git history is not counted as shipped.
+
+Milestones are equally weighted; this is an evidence-based scope snapshot, not a time estimate or certification of untested functionality.
